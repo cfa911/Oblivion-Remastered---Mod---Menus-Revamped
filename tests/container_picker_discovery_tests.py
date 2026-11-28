@@ -41,6 +41,7 @@ UE::UObject* FindWidget(UE::UObject* owner,std::string_view name) {
 }
 }
 std::pair<UE::UObject*,UE::UObject*> Discover(int kind,UE::UObject* a_menu) {
+    auto SpellPurchase=[&] { return kind==7; };   // the picker member (PickerInternal.h): the spell merchant
 """ + body + r"""
     return {iconBox,panel};
 }
