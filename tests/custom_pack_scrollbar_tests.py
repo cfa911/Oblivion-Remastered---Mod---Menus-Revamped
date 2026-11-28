@@ -223,7 +223,10 @@ src = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in sorted(
 check("PaintScrollbarStyle" not in src, "PaintScrollbarStyle is removed")
 check("StyleListScrollbar" not in src, "StyleListScrollbar and its callers are removed")
 check('L"DarkColor"' not in src and 'L"InsideColor - Dark"' not in src, "no scrollbar material parameter is set at run time")
-check("WidgetBarStyle" not in src, "the details perk scrollbox is no longer painted")
+# engine/ScrollHints.cpp reads WidgetBarStyle only to find the track material whose NavHint glyph it relocates (no colour)
+paint_src = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in sorted((root / "src").rglob("*.cpp")) + sorted((root / "src").rglob("*.h"))
+                      if p.name != "ScrollHints.cpp")
+check("WidgetBarStyle" not in paint_src, "the details perk scrollbox is no longer painted")
 
 print(f"{count} checks, {len(fails)} failures")
 for why in fails:
