@@ -152,8 +152,8 @@ def main():
     env = {k: os.environ.get(k) for k in ("MR_PAKS", "MR_RETOC", "MR_DDSTOOLS")}
     missing = [k for k, v in env.items() if not v]
     if missing:
-        check(False, f"set {', '.join(missing)} (see the docstring): the parity test needs the game and the tools")
-        finish()
+        print(f"SKIP: needs the game and the tools: set {', '.join(missing)} (see the docstring)")
+        sys.exit(77)   # tests/run_all.py reports exit 77 as skipped
     keep = os.environ.get("MR_PARITY_WORK")
     work = Path(keep) if keep else Path(tempfile.mkdtemp(prefix="mr-pack-parity-"))
     if work.exists():
