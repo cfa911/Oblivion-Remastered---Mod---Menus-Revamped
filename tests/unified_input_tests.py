@@ -50,6 +50,7 @@ int keyboardUses=0, pickerUses=0,ticks=0,publishes=0;
 int capsToggles=0;
 std::uint16_t closingMask=0;
 namespace search { menus::Menu Context() { return context; } }
+namespace builder { bool FilterPad(XINPUT_STATE&) { return false; } }   // in-game Pack Builder closed: the pad passes
 namespace kbcfg {
 struct Config { bool enabled=true; int button=8,buttonLeft=4,holdMs=400; } config;
 const Config& Get() { return config; }
