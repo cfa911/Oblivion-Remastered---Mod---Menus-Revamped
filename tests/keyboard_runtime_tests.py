@@ -113,8 +113,10 @@ int main() {
 }
 '''
 (out / "keyboard.cpp").write_text(harness)
-(out / "run.bat").write_text('@echo off\ncall F:\\modbuild\\tools\\msvc\\setup_x64.bat >nul\n'
+# Inside an MSVC prompt (tests/run_all.py) cl is already on PATH and the setup script is only the fallback. The harness runs
+# as .\keyboard.exe: the MSVC environment can drop the current folder from the command search path.
+(out / "run.bat").write_text('@echo off\nwhere cl >nul 2>nul || call F:\\modbuild\\tools\\msvc\\setup_x64.bat >nul\n'
     f'cd /d "{out}"\ncl /nologo /std:c++20 /EHsc keyboard.cpp /Fe:keyboard.exe > compile.log 2>&1\n'
-    'if errorlevel 1 (type compile.log & exit /b 2)\nkeyboard.exe\nexit /b %errorlevel%\n')
+    'if errorlevel 1 (type compile.log & exit /b 2)\n.\\keyboard.exe\nexit /b %errorlevel%\n')
 result = subprocess.run(["cmd", "/c", str(out / "run.bat")])
 sys.exit(result.returncode)
