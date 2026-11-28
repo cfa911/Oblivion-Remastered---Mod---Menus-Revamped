@@ -130,8 +130,8 @@ try:
     shown = {e.key.split(".")[-1] for label, groups in m.pages() if label in ("Colours", "Runtime") for _, entries in groups for e in entries}
     check(not shown.intersection(retired), f"window: the retired keys are not shown ({shown.intersection(retired)})")
     run_time = [entries for label, groups in m.pages() if label == "Runtime" for _, entries in groups]
-    check(sorted(e.name for entries in run_time for e in entries) == sorted(["guide", "rule", "alchemyHeading", "alchemyBox", "alchemyBoxLine", "alchemyClearLine"]),
-      "window: only our own widgets stay run time (header rule and guide; C.3 round 2: the Alchemy filter heading, boxes and outlines)")
+    check(sorted(e.name for entries in run_time for e in entries) == sorted(["guide", "rule", "alchemyHeading", "alchemyBox", "alchemyBoxLine", "alchemyClearLine", "keyboardKey", "keyboardEdge", "keyboardSelected", "keyboardSelectedEdge", "keyboardInk"]),
+      "window: only our own widgets stay run time (header rule and guide; C.3 round 2: the Alchemy filter heading, boxes and outlines; the controller keyboard)")
     check({"Skin.ornament", "Skin.emphasisInk"} <= set(m.needs_build({})), "an older pack without the baked tints needs a Build")
     check("Skin.ring" not in m.needs_build({"Skin.ring": [0.1, 0.1, 0.1, 1.0]}),
           "old packs can still list the legacy ring tint without making the builder stale")
