@@ -86,7 +86,10 @@ check(not (ROOT / "tools/make_dark_row_icons.py").exists(), "their maker script 
 
 # Cleanup after C.2 (owner plan 2026-11-14): no run-time art swaps are left, so the swap art and its maker go too.
 skin_dir = ROOT / "assets/Skin"
-check(not skin_dir.exists() or not any(skin_dir.iterdir()), "assets/Skin is empty (no run-time swap art)")
+# Art of our own widgets stays: the Pack Builder gear button and the blank scrollbar NavHint glyph (ScrollHints)
+OWN_ART = {"BuilderGear.png", "BuilderGearHover.png", "ScrollHintBlank.png"}
+left = sorted(p.name for p in skin_dir.iterdir()) if skin_dir.exists() else []
+check(set(left) <= OWN_ART, f"assets/Skin holds no run-time swap art, only our own widgets' art ({left})")
 check(not (ROOT / "tools/make_dark_skin_art.py").exists(), "tools/make_dark_skin_art.py is gone")
 importers = [p.name for p in (ROOT / "tools").rglob("*.py") if "make_dark_skin_art" in p.read_text(encoding="utf-8-sig")]
 check(not importers, f"no tool imports make_dark_skin_art ({importers})")
