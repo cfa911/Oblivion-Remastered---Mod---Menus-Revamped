@@ -11,6 +11,7 @@ tick = source_paths.function((root / 'src/search/Search.cpp').read_text(), 'void
 opening = source_paths.function((root / 'src/keyboard/Keyboard.cpp').read_text(), 'bool Open(')
 prefix = r'''
 #include <atomic>
+#include <cmath>
 #include <chrono>
 #include <cstdint>
 #include <iostream>
@@ -75,6 +76,8 @@ menus::Menu g_menu=menus::Menu::kNone;
 std::uint16_t g_ignore=0,g_prevEff=0,g_prevWant=0,g_swallow=0;
 constexpr std::size_t kMaxText=40;
 bool EnsureBuilt() { return buildOk; }
+struct Rect { double x0=0,y0=0,x1=0,y1=0; } g_builtPanel{};   // Open rebuilds when the details panel moved
+Rect DetailsPanel() { return {}; }
 void Paint(int,bool) {} void Select(int) {} int KeyAt(int,int) { return 0; }
 void ShowText() {}
 '''
