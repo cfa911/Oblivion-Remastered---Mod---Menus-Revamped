@@ -11,8 +11,10 @@ factory=source_paths.function(source,'const auto make =')+';'
 start=source.index('// Register custom headers in')
 end=source.index('carousel = reflect::Hold(navigation);',start)
 calls=source[start:end]
+lambdas=source[source.index('const auto inventoryOrder = [&] {'):source.index('auto* box = reflect::Get(header);')]
 prefix=r'''
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <string>
 #include <vector>
@@ -27,7 +29,7 @@ namespace ui {
 Widget* CreateWidget(const wchar_t*) { return new Widget; }
 Widget* RootCanvas(Widget*,const wchar_t*) { return new Widget; }
 void Float(Widget* p,const wchar_t* name,float value) {
-if(std::wstring(name)==L"SetWidthOverride")p->widthOverride=value;else p->heightOverride=value;
+if(std::wstring(name)==L"SetWidthOverride")p->widthOverride=value;else if(std::wstring(name)==L"SetHeightOverride")p->heightOverride=value;
 }
 void RoundedBox(Widget*,bool,const float*,const float*,int){}
 struct Call {
@@ -38,15 +40,18 @@ int Size(const char*){return 8;} bool Set(const char*,Widget*){return true;} boo
 Widget* CanvasChild(Widget*,const wchar_t*,const wchar_t* name,float x,float y,float w,float h,int=0){
 auto* p=new Widget{x,y,w,h}; records.push_back({name,p});return p;
 }
-void Brush(Widget*,const wchar_t*){}
+void Brush(Widget*,const wchar_t*,bool=false){}
 namespace enchantedfilter { bool Supports(int){return true;} }
-namespace stolenfilter { bool Supports(int){return true;} }
+namespace stolenfilter { bool Supports(int,bool=false){return true;} }
+namespace container { bool IsBarter(){return false;} }
+namespace darkstyle { struct Style { int headerIcon=0; }; const Style& Get(){static Style s;return s;} }
+bool PngBrush(Widget*,const wchar_t*,const int*){return false;}
 namespace mrconfig { struct PickerOn { bool inventory = true, magic = true, container = true, stolenFilter = true, enchantedFilter = true; }; struct Values { PickerOn picker; }; inline const Values& Get() { static Values v; return v; } }
 namespace itemtags { struct Data{const wchar_t* icons[1]={L"Category.png"};}; Data Info(int){return {};}}
 void PaintEnchanted(){} void PaintStolen(){}
-namespace itemsort { enum class Key { Name, Health, Damage, Armor, Weight, Value, Cost, EffectValue, Category, School, Magnitude, kCount }; const wchar_t* TexturePath(Key){return L"tex";} constexpr const wchar_t* kActiveBackground=L"back"; std::vector<Key> MagicKeys(){return {Key::Name,Key::Cost};} std::vector<Key> ActiveKeys(){return {Key::Name,Key::EffectValue,Key::Category,Key::School,Key::Magnitude};} }
+namespace itemsort { enum class Key { Name, Health, Damage, Armor, Weight, Value, Cost, EffectValue, Category, School, Magnitude, kCount }; const wchar_t* TexturePath(Key){return L"tex";} const wchar_t* DarkTextureFile(Key){return L"dark.png";} std::vector<Key> SpellPurchaseKeys(){return {Key::Name,Key::Cost};} constexpr const wchar_t* kActiveBackground=L"back"; std::vector<Key> MagicKeys(){return {Key::Name,Key::Cost};} std::vector<Key> ActiveKeys(){return {Key::Name,Key::EffectValue,Key::Category,Key::School,Key::Magnitude};} }
 bool TextureBrush(Widget*,const wchar_t*){return true;}
-namespace ui { void Visible(Widget*,bool){} }
+namespace ui { void Visible(Widget*,bool){} void Colour(Widget*,float,float,float,float){} }
 reflect::Handle groupBack{},groupArrow{};
 void BrushHeader(const wchar_t*){}
 constexpr int kSorts=11; bool OwnSorts(){return true;}
@@ -56,6 +61,10 @@ std::wstring classPath=L"Class",suffix=L"1";
 Widget navigationWidget;auto* navigation=&navigationWidget;
 reflect::Handle enchantedHeader{},enchantedImage{},enchantedFrame{},stolenHeader{},stolenImage{},stolenFrame{},header{},headerImage{},headerFrame{};
 int kind=0,tab=0;Widget* box=nullptr;   // the Inventory picker: all six sorts
+// Picker members and Create() locals for the Inventory (kind 0): its strip, own sorts, header-row layout, stock paint
+auto InventoryStrip=[]{return true;}; auto HeaderLayout=[]{return true;}; auto SpellPurchase=[]{return false;};
+const bool inventoryColumns=InventoryStrip()&&OwnSorts(); const bool skinnedPaint=false;
+struct { bool darkArt=false; float selectedSortTint=1; } inventoryPaint;
 constexpr float kClear[4]={};
 '''
 main=r'''
@@ -100,6 +109,6 @@ std::cout<<checks<<" checks, "<<failed<<" failures\n";return failed?1:0;
 }
 '''
 cpp=out/'toggle_width.cpp';exe=out/'toggle_width.exe'
-cpp.write_text(prefix+factory+calls+main,encoding='utf-8')
+cpp.write_text(prefix+lambdas+factory+calls+main,encoding='utf-8')
 subprocess.run(['cl','/nologo','/EHsc','/std:c++latest',str(cpp),f'/Fe:{exe}',f'/Fo:{out}/'],check=True)
 sys.exit(subprocess.run([str(exe)]).returncode)
