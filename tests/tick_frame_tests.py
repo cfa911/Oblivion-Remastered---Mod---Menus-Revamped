@@ -71,10 +71,14 @@ namespace quests { void Tick() {} }
 namespace keyboard { bool Taking() { return false; } void Close(const char*, std::uint16_t = 0) {} }
 namespace hoverfix { void Tick(menus::Menu) {} }
 namespace alchemy { void Tick() {} bool Message(UINT, WPARAM, LPARAM) { return false; } }
+// later units core::Tick and the window procedure call (in-game Pack Builder, scroll hints, enchanting name)
+namespace builder { bool HandleWindowMessage(HWND, UINT, WPARAM, LPARAM, LRESULT&) { return false; } void Tick() {} }
+namespace scrollhints { void Discover() {} void Tick() {} }
+namespace enchanting { void Tick() {} }
 """
 middle = r"""
 namespace sorting {
-enum class Mode { None, Inventory, Magic, Container };
+enum class Mode { None, Inventory, Magic, Container, SpellPurchase };   // as src/sorting/Picker.h
 int ticks = 0;
 bool closeDuringTick = false;
 void Tick(Mode, UE::UObject*, UE::UObject*, float, UE::UObject* = nullptr);
