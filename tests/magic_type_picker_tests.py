@@ -19,7 +19,7 @@ namespace UE { struct UObject {}; }
 namespace container { void SetTransferHandlers(void(*)(),void(*)()) {} }
 namespace mrconfig { struct PickerOn { bool inventory = true, magic = true, container = true, stolenFilter = true, enchantedFilter = true; }; struct Values { PickerOn picker; }; inline const Values& Get() { static Values v; return v; } }
 namespace sorting {
-enum class Mode { None, Inventory, Magic, Container };
+enum class Mode { None, Inventory, Magic, Container, SpellPurchase };   // as src/sorting/Picker.h
 namespace detail {
 constexpr auto kPassAll=magicrows::kPassAll;
 struct Picker {
