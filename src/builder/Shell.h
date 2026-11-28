@@ -37,7 +37,7 @@ namespace builder::shell
 	void Closed();
 	void PollClosed();
 
-	// Preview tool only: 1 an automatic build running, 2 its "Ready next launch" status, 3 the "not Custom" note.
+	// Preview tool only: 1 an automatic build running, 2 its "Ready next launch" status, 3 the "not Custom" note, 4 a Preview colours press.
 	void PreviewAutoBuild(int a_state);
 
 	// Preview tool only: the tab shown (0 Colours, 1 Text, 2 Rows, 3 Runtime) and the Advanced switch.

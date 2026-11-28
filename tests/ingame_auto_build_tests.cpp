@@ -84,6 +84,12 @@ int main()
 	Check(DoneStatus(true, JobEnd::Cancelled, "Build cancelled.") == "Build cancelled.", "automatic cancel: as today");
 	Check(DoneStatus(false, JobEnd::Done, "Built in 24 s.") == "Built in 24 s.", "manual success unchanged");
 
+	// ---- Save and build (owner 2026-11-28) ----
+	Check(BuildAfterSave(In(true, true, false)), "Save and build: a baked colour or size differs -> build");
+	Check(!BuildAfterSave(In(true, false, false)), "Save and build: only Runtime values changed, Custom set -> save only");
+	Check(BuildAfterSave(In(false, false, false)), "Save and build: nothing differs but Classic/Dark preset -> build (switches to Custom)");
+	Check(BuildAfterSave(In(false, true, false)), "Save and build: differs and Classic/Dark -> build");
+
 	std::printf("%u checks, %u failures\n", checks, failures);
 	return failures ? 1 : 0;
 }

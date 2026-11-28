@@ -59,6 +59,11 @@ namespace builder::autobuild
 		}
 	}
 
+	// the Save and build button (owner 2026-11-28: one button for Save and Build): after the save it builds unless nothing baked
+	// differs (only Runtime values changed) and the Custom preset is already set (a build is what switches Classic/Dark to Custom)
+	inline bool BuildAfterSave(const Inputs& a_in) { return a_in.packStale || !a_in.customPreset; }
+	inline constexpr const char* kSavedOnly = "Saved. Only Runtime values changed: nothing to build (they already show in the menus).";
+
 	// the window closed (any way: Close, Escape, F11, the gear)
 	// owner 2026-11-28: only the Build button builds; closing the window never saves or builds
 	inline Action OnClose(const Inputs& a_in) { (void)a_in; return Action::None; }

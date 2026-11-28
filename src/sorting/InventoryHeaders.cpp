@@ -3,6 +3,7 @@
 #include "sorting/rules/InventoryHeaderLayout.h"
 #include "sorting/MenuSkin.h"
 #include "core/DarkPack.h"
+#include "core/DarkStyle.h"
 #include "engine/Reflect.h"
 #include "engine/PEHook.h"
 #include "engine/Ui.h"
@@ -560,6 +561,10 @@ namespace sorting::detail
 
 		inventoryheaders::Box canvasBounds;
 		if (Bounds(a_canvas,canvasBounds)) {
+			// RMI-116: the Pack Builder's Runtime tab changes the style at once; lines already on screen take the new colour
+			const unsigned skinGeneration=darkstyle::Generation();
+			const bool repaint=skinGeneration!=inventoryHeaderSkinGeneration;
+			inventoryHeaderSkinGeneration=skinGeneration;
 			for (std::size_t i=0;i<plan.guides.size();++i) {
 				const auto& rect=plan.guides[i];
 				auto& handle=inventoryHeaderGuides[i];
@@ -593,6 +598,9 @@ namespace sorting::detail
 					const bool rule=plan.rule[i];
 					const auto& skin=menuskin::Current();
 					ui::RoundedBox(guide,false,rule?skin.rule.data():skin.guide.data(),kClear,0);
+				} else if (repaint) {
+					const auto& skin=menuskin::Current();
+					ui::RoundedBox(guide,false,plan.rule[i]?skin.rule.data():skin.guide.data(),kClear,0);
 				}
 				LayoutChild(guide,rect.x-canvasBounds.x,rect.y-canvasBounds.y,rect.w,rect.h);
 				ui::Visible(guide,settled || inventoryHeaderReady);

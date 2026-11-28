@@ -1,7 +1,7 @@
 // In-game Pack Builder window contents, Phase 2: the builder UI (KB mods/menus-revamped/evidence/in-game-pack-builder-plan.md).
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A port of tools/pack_builder/window.py without Build (Phase 3): tabs Colours (roles, Advanced = each element), Text, Rows,
-// Runtime; Save, Reset to Dark, Vanilla colours, Open log. The model (builder/ColourModel.h) reads and writes the same
+// Runtime; Save and build, Preview colours, Reset to Dark, Reset to Vanilla, Open log (owner 2026-11-28). The model (builder/ColourModel.h) reads and writes the same
 // CustomColours.ini as the Python builder. Keyboard and mouse only (owner, 2026-11-21). Colours follow the Dark preset of Menus
 // Revamped (core/UiTheme.h kDark: near-black warm paper, bronze border, parchment ink, amber focus). No game state is touched.
 #include "builder/Shell.h"
@@ -10,6 +10,7 @@
 #include "builder/ColourModel.h"
 #include "builder/PackJob.h"
 #include "builder/PackStatus.h"
+#include "builder/PreviewSelect.h"
 
 #include <imgui.h>
 
@@ -17,6 +18,7 @@
 #include <shellapi.h>
 
 #include <algorithm>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -35,7 +37,7 @@ namespace builder::shell
 		const ImVec4 kAmber(0.82f, 0.58f, 0.22f, 1.0f);
 		const ImVec4 kError(0.92f, 0.45f, 0.36f, 1.0f);
 
-		constexpr const char* kSaveNote = "Save writes CustomColours.ini. Runtime colours apply at the next game start; baked colours and sizes need a pack build.";
+		constexpr const char* kSaveNote = "Save and build writes CustomColours.ini and bakes the colours and sizes (shown after a restart). Runtime colours show at once; Preview colours shows the changed groups until the game restarts.";
 
 		struct State
 		{
@@ -57,6 +59,10 @@ namespace builder::shell
 			int                        previewTab = -1;
 			bool                       askVanilla = false;
 			LiveHooks                  live;
+			// Preview colours (builder/PreviewSelect.h): the first file read this game session, and what the open menus were told.
+			// Memory only: nothing of the preview is written anywhere, so a relaunch shows only what was built.
+			model::ColourModel         start, shown;
+			bool                       haveStart = false;
 		};
 
 		State& S()
@@ -155,7 +161,18 @@ namespace builder::shell
 			const auto text = S().model.Render();
 			S().dirty = text != S().saved;
 			RefreshPackStatus();
-			if (S().live.colours) S().live.colours(text);   // Phase 4a: the live preview follows every edit
+			// owner 2026-11-28: the menus follow the Runtime tab at once; groups wait for Preview colours
+			if (S().haveStart && preview::Runtime(S().shown, S().model) && S().live.colours) S().live.colours(S().shown.Render());
+		}
+
+		void PreviewColours()
+		{
+			auto& s = S();
+			if (!s.haveStart) return;
+			const auto labels = preview::Press(s.shown, s.start, s.model);
+			preview::Runtime(s.shown, s.model);
+			if (s.live.colours) s.live.colours(s.shown.Render());
+			SetStatus(preview::StatusLine(labels));
 		}
 
 		void Load()
@@ -171,6 +188,12 @@ namespace builder::shell
 			s.broken.clear();
 			s.saved = text;
 			s.loaded = true;
+			if (!s.haveStart) {   // the session start: the live preview's first text is its baseline (nothing painted)
+				s.start = s.model;
+				s.shown = s.model;
+				s.haveStart = true;
+				if (s.live.colours) s.live.colours(s.shown.Render());
+			}
 			Changed();
 		}
 
@@ -186,6 +209,22 @@ namespace builder::shell
 			s.saved = text;
 			s.dirty = false;
 			SetStatus("Saved " + ColourFile().string() + ". " + kSaveNote);
+		}
+
+		bool CustomPresetNow();   // both below (Phase 4c section)
+		void StartBuild(bool a_automatic);
+
+		void SaveAndBuild()   // owner 2026-11-28: one button; only saves when nothing baked differs (Custom already set)
+		{
+			auto& s = S();
+			Save();
+			if (s.dirty) return;   // the save failed: its reason is in the status line
+			RefreshPackStatus();
+			autobuild::Inputs in;
+			in.packStale = s.packStale;
+			in.customPreset = CustomPresetNow();
+			if (autobuild::BuildAfterSave(in)) StartBuild(false);
+			else SetStatus(autobuild::kSavedOnly);
 		}
 
 		void Vanilla()
@@ -217,7 +256,7 @@ namespace builder::shell
 		}
 
 		// ---- Phase 4c: the automatic build (rules in builder/AutoBuild.h) ----
-		bool CustomPresetNow()   // the file now: Vanilla colours may have set uPreset=0 this session
+		bool CustomPresetNow()   // the file now: Reset to Vanilla may have set uPreset=0 this session
 		{
 			std::string text;
 			ReadFile(PluginIni(), text);
@@ -316,7 +355,7 @@ namespace builder::shell
 		{
 			if (a_ok) {
 				Changed();
-				SetStatus(S().dirty ? "Unsaved changes: Save to keep them." : kSaveNote);
+				SetStatus(S().dirty ? "Unsaved changes: Save and build to keep them." : kSaveNote);
 			} else {
 				SetStatus(a_error, true);
 			}
@@ -474,9 +513,13 @@ namespace builder::shell
 		void RuntimeTab()
 		{
 			const float em = ImGui::GetFontSize();
-			ImGui::TextColored(kInkDim, "Our own widgets: linear red, green, blue, alpha (0-1); applied at the next game start.");
+			ImGui::TextColored(kInkDim, "Our own widgets: linear red, green, blue, alpha (0-1); shown at once, kept when saved.");
 			for (const auto& group : model::RuntimeGroups()) {
-				ImGui::SeparatorText(group.heading);
+				// the model's headings come from the Python builder (applied at the next start there); in game they show at once
+				std::string heading = group.heading;
+				for (const char* old : { ", applied at the next game start", " applied at the next game start" })
+					if (const auto at = heading.find(old); at != std::string::npos) heading.erase(at, std::strlen(old));
+				ImGui::SeparatorText(heading.c_str());
 				if (!BeginRows(group.heading, em * 14.0f, false)) continue;
 				for (const auto& key : group.keys) ElementRow(key, false);
 				ImGui::EndTable();
@@ -516,7 +559,7 @@ namespace builder::shell
 				backup += L".broken";
 				MoveFileExW(ColourFile().c_str(), backup.c_str(), MOVEFILE_REPLACE_EXISTING);
 				Load();
-				SetStatus(s.broken.empty() ? std::string("Started from the Dark colours (not saved yet): Save to keep them.") : s.broken, !s.broken.empty());
+				SetStatus(s.broken.empty() ? std::string("Started from the Dark colours (not saved yet): Save and build to keep them.") : s.broken, !s.broken.empty());
 			}
 			return !RightButton("Close");
 		}
@@ -551,6 +594,14 @@ namespace builder::shell
 		if (a_state == 2) SetStatus(autobuild::DoneStatus(true, autobuild::JobEnd::Done,
 			"Built in 26 s: 376 assets baked, sizes pack 2 assets; Custom preset set. Restart the game to see them."));
 		if (a_state == 3) Act(autobuild::Action::None, { false, false, true, false, false });
+		if (a_state == 4) {   // Preview colours pressed after a Body text edit
+			std::string error;
+			s.loaded = true;
+			s.saved = s.model.Render();
+			s.model.SetRoleText("bodyText", "236, 120, 190", error);
+			s.dirty = true;
+			SetStatus(preview::StatusLine({ "Body text" }));
+		}
 	}
 
 	void SetPluginFolder(const std::filesystem::path& a_folder) { S().plugins = a_folder; }
@@ -735,23 +786,25 @@ namespace builder::shell
 		ImGui::SetCursorPosY(ImGui::GetWindowHeight() - ImGui::GetFrameHeight() - style.WindowPadding.y);
 		if (build.state == pack::job::State::Running) {
 			if (ImGui::Button("Cancel build")) pack::job::Cancel();
-		} else if (ImGui::Button("Build")) {   // window.build: the colour file is saved first (the plugin compares the pack with it)
-			Save();
-			if (!s.dirty) StartBuild(false);
+		} else if (ImGui::Button("Save and build")) {
+			SaveAndBuild();
 		}
 		if (ImGui::IsItemHovered() && build.state != pack::job::State::Running)
 			ImGui::SetTooltip("Saves, then bakes the colours and sizes into the packs (about 30 seconds to a few minutes, in the background).\n"
-			                  "The new look shows after a game restart.");
+			                  "Only saves when just Runtime values changed. The new look shows after a game restart.");
 		ImGui::SameLine();
-		if (ImGui::Button("Save")) Save();
+		if (ImGui::Button("Preview colours")) PreviewColours();
+		if (ImGui::IsItemHovered())
+			ImGui::SetTooltip("Shows the colour groups you changed this session in the open menus (pages only lighter or darker).\n"
+			                  "Nothing is saved: the preview is gone after a game restart.");
 		ImGui::SameLine();
 		if (ImGui::Button("Reset to Dark")) {
 			s.model.ResetToDark();
 			Changed();
-			SetStatus("Reset to the Dark colours and today's sizes (not saved yet): Save to keep them.");
+			SetStatus("Reset to the Dark colours and today's sizes (not saved yet): Save and build to keep them.");
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Vanilla colours")) ImGui::OpenPopup("Vanilla colours");
+		if (ImGui::Button("Reset to Vanilla")) ImGui::OpenPopup("Reset to Vanilla");
 		ImGui::SameLine();
 		if (ImGui::Button("Open log")) OpenLog();
 
@@ -759,7 +812,7 @@ namespace builder::shell
 
 		ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
 		ImGui::SetNextWindowSize(ImVec2(size.x * 0.7f, 0), ImGuiCond_Appearing);
-		if (ImGui::BeginPopupModal("Vanilla colours", nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings)) {
+		if (ImGui::BeginPopupModal("Reset to Vanilla", nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings)) {
 			ImGui::TextWrapped("Switch to the game's own colours (uPreset=0 in MenusRevamped.ini)? The sizes stay. "
 			                   "It applies at the next game start; a pack build switches back to the Custom colours.");
 			ImGui::Spacing();
