@@ -13,6 +13,7 @@
 #include "builder/Builder.h"
 #include "builder/InputGate.h"
 #include "builder/OverlayRules.h"
+#include "builder/LivePreview.h"
 #include "builder/Shell.h"
 #include "core/Config.h"
 
@@ -86,6 +87,7 @@ namespace builder
 		};
 		std::recursive_mutex        g_renderLock;
 		bool                        g_context = false;     // ImGui context and font
+		bool                        g_drawnOpen = false;   // Phase 4c: the window was drawn since it last closed (render thread)
 		bool                        g_win32 = false;       // ImGui Win32 backend started (for g_window)
 		bool                        g_dx12 = false;        // ImGui DX12 backend started (for the current device objects)
 		IDXGISwapChain*             g_chain = nullptr;     // the chain our device objects belong to (not referenced)
@@ -167,6 +169,7 @@ namespace builder
 		void DestroyDeviceObjects()
 		{
 			WaitIdle();
+			livepreview::ReleaseAll();   // the queue is idle: the preview's upload buffers are done
 			if (g_dx12) {
 				ImGui_ImplDX12_Shutdown();
 				g_dx12 = false;
@@ -256,9 +259,49 @@ namespace builder
 			logger::warn("{}: {} - the in-game builder stays off this session", kMarker, a_why);
 		}
 
+		// Phase 4b: the window is closed but live-preview copies wait (a menu opened later, a bake that finished after closing):
+		// record only the copies on our command list, no ImGui. Needs the device objects of this swap chain (the window was
+		// open on it before); the overlay's fence releases the upload buffers as when open.
+		void RecordClosed(IDXGISwapChain* a_chain)
+		{
+			if (!livepreview::HasWork()) return;
+			std::scoped_lock lock(g_renderLock);
+			if (!g_dx12 || a_chain != g_chain || !g_list) return;
+			IDXGISwapChain3* chain3 = nullptr;
+			if (FAILED(a_chain->QueryInterface(IID_PPV_ARGS(&chain3)))) return;
+			const UINT index = chain3->GetCurrentBackBufferIndex();
+			Release(chain3);
+			if (index >= g_frames.size()) return;
+			auto& frame = g_frames[index];
+			if (g_fence->GetCompletedValue() < frame.fenceValue && SUCCEEDED(g_fence->SetEventOnCompletion(frame.fenceValue, g_fenceEvent)))
+				WaitForSingleObject(g_fenceEvent, 100);
+			frame.allocator->Reset();
+			g_list->Reset(frame.allocator, nullptr);
+			livepreview::Record(g_device, g_list, g_fence->GetCompletedValue());
+			g_list->Close();
+			ID3D12CommandList* lists[] = { g_list };
+			auto* queue = g_queue.load();
+			queue->ExecuteCommandLists(1, lists);
+			frame.fenceValue = ++g_fenceCounter;
+			queue->Signal(g_fence, frame.fenceValue);
+			livepreview::Submitted(frame.fenceValue);
+		}
+
 		void Render(IDXGISwapChain* a_chain)
 		{
-			if (g_failed.load() || !g_open.load()) return;
+			if (g_failed.load()) return;
+			if (!g_open.load()) {
+				std::unique_lock shellLock(g_renderLock);   // the shell's state belongs to the drawing code
+				if (g_drawnOpen) {   // Phase 4c: closed by any path (Close, Escape, F11, the gear): maybe an automatic build
+					g_drawnOpen = false;
+					shell::Closed();
+				} else if (g_context) {
+					shell::PollClosed();
+				}
+				shellLock.unlock();
+				RecordClosed(a_chain);
+				return;
+			}
 			std::scoped_lock lock(g_renderLock);
 			if (!g_context) {
 				IMGUI_CHECKVERSION();
@@ -268,6 +311,9 @@ namespace builder
 				io.LogFilename = nullptr;
 				io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 				shell::SetPluginFolder(mrconfig::PluginFolder());
+				livepreview::SetPluginFolder(mrconfig::PluginFolder());
+				shell::SetLiveHooks({ [](const std::string& a_text) { livepreview::Colours(a_text); }, [] { return livepreview::Status(); },
+					[] { return livepreview::StatusIsError(); } });
 				shell::LoadFont();
 				g_context = true;
 			}
@@ -305,6 +351,7 @@ namespace builder
 			ImGui::NewFrame();
 			const bool popup = ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId);   // a colour picker or a question: Escape closes it first
 			bool keep = shell::Draw();
+			g_drawnOpen = true;
 			if (keep && ImGui::IsKeyPressed(ImGuiKey_Escape, false) && !io.WantTextInput && !popup) keep = false;   // Escape, unless typing
 			if (!keep) RequestOpen(false, "Close / Escape");
 			ImGui::Render();
@@ -314,6 +361,7 @@ namespace builder
 				WaitForSingleObject(g_fenceEvent, 100);
 			frame.allocator->Reset();
 			g_list->Reset(frame.allocator, nullptr);
+			livepreview::Record(g_device, g_list, g_fence->GetCompletedValue());   // Phase 4a: the baked previews' copies, before our draw
 			D3D12_RESOURCE_BARRIER barrier{};
 			barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 			barrier.Transition.pResource = frame.buffer;
@@ -332,6 +380,7 @@ namespace builder
 			queue->ExecuteCommandLists(1, lists);
 			frame.fenceValue = ++g_fenceCounter;
 			queue->Signal(g_fence, frame.fenceValue);
+			livepreview::Submitted(frame.fenceValue);
 		}
 
 		thread_local bool t_inside = false;
@@ -540,6 +589,7 @@ namespace builder
 			if (!a_open) {
 				std::scoped_lock lock(g_queueLock);
 				g_messages.clear();
+				livepreview::WindowClosed();   // a first stock extraction stops; the next edit starts it again
 			}
 			g_open = a_open;
 		}
@@ -604,6 +654,7 @@ namespace builder
 			s_watching = false;
 		}
 		gear::Tick();
+		livepreview::GameTick();
 	}
 
 	bool HandleWindowMessage(HWND a_window, UINT a_message, WPARAM a_wparam, LPARAM a_lparam, LRESULT& a_result)

@@ -54,7 +54,7 @@ checks = {
     'the Magic search bar sits in the title row (right of the page title)':
         re.search(r'^uX\s*=\s*440\b', magic_ini, re.M) is not None and re.search(r'^uY\s*=\s*258\b', magic_ini, re.M) is not None,
     'the compiled Magic bar default matches the ini': 'place(L"Magic", { 440, 258, 460, 36 }' in search_cfg,
-    'the Quest bar keeps its own place': re.search(r'^uX\s*=\s*294\b', section(ini, 'Quest'), re.M) is not None,
+    'the Quest bar keeps its own place': re.search(r'^uX\s*=\s*508\b', section(ini, 'Quest'), re.M) is not None,   # C.6 Quests moved it
     'a Quest bar without keys keeps the old place (not the moved Magic bar)':
         'v.questBar = place(L"Quest", v.magicBar' not in search_cfg,
     'RMI-081 a released strip remembers its native top for the picker that takes it over':

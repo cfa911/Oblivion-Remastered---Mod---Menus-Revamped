@@ -49,7 +49,9 @@ EXPECTED = {
 }
 data = json.loads((ROOT / "tools/menus/common.json").read_text(encoding="utf-8"))
 check(data.get("import_swaps") == EXPECTED, "common.json import_swaps: the 11 popups' paper material -> T_UI_BackgroundHorizontal")
-check(getattr(pipe, "IMPORT_SWAPS", None) == EXPECTED, "the pipeline loads the import swaps")
+# other data files add their own swaps (quests.json, repair.json): the pipeline must hold these 11 as they are
+loaded = getattr(pipe, "IMPORT_SWAPS", None) or {}
+check(all(loaded.get(name) == entry for name, entry in EXPECTED.items()), "the pipeline loads the import swaps")
 rows = {a["asset"]: a for a in data["assets"]}
 paper = rows.get("Art/UI/Common/Backgrounds/T_UI_BackgroundHorizontal")
 check(paper is not None and paper["recipe"] == "popup_panel:0.05:0.03" and paper["colours"] == ["parchmentLight"]

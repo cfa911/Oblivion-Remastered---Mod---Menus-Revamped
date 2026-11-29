@@ -24,10 +24,17 @@ def extract(source, marker):
 
 
 plugin = source_paths.read("plugin")
-keyboard = (wheel_root / "src/Keyboard.cpp").read_text(encoding="utf-8")
-pad = (wheel_root / "src/Pad.cpp").read_text(encoding="utf-8")
-answer = "MenusRevampedAnswers" if "bool MenusRevampedAnswers(" in keyboard else "SearchLightAnswers"
-wheel = extract(keyboard, f"bool {answer}(") + "\n" + extract(pad, "bool SearchKeyboardOpen(")
+interop = wheel_root / "src/input/Interop.cpp"
+if interop.exists():   # Improved Wheels Plus 2.7.0: both lookups live in src/input/Interop.cpp
+    source = interop.read_text(encoding="utf-8")
+    answer = "MenusRevampedAnswers"
+    wheel = ("using Answer = bool (*)();\n" + extract(source, "struct CachedExport") + ";\n" + extract(source, f"bool {answer}(") + "\n"
+             + extract(source, "bool ControllerKeyboardOpen(") + "\nbool SearchKeyboardOpen() { return ControllerKeyboardOpen(); }\n")
+else:                  # before 2.7.0: src/Keyboard.cpp and src/Pad.cpp
+    keyboard = (wheel_root / "src/Keyboard.cpp").read_text(encoding="utf-8")
+    pad = (wheel_root / "src/Pad.cpp").read_text(encoding="utf-8")
+    answer = "MenusRevampedAnswers" if "bool MenusRevampedAnswers(" in keyboard else "SearchLightAnswers"
+    wheel = extract(keyboard, f"bool {answer}(") + "\n" + extract(pad, "bool SearchKeyboardOpen(")
 prefix = r"""
 #include <Windows.h>
 #include <algorithm>

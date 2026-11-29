@@ -6,7 +6,7 @@ root=Path(__file__).resolve().parents[1];out=Path(sys.argv[1]);out.mkdir(parents
 prefix=r'''
 #include <filesystem>
 #include <iostream>
-namespace menus { enum class Menu { kInventory,kContainerYours,kContainerTheirs,kAlchemy,kAlchemyFilters }; }
+namespace menus { enum class Menu { kNone, kInventory, kMagic, kContainerYours, kContainerTheirs, kQuests, kWorldMap, kAlchemy, kAlchemyName, kAlchemyFilters, kSpellPurchase, kEnchantName, kSpellName, kSpellmaking, kCount }; }
 namespace UE { struct UObject { std::wstring file; }; }
 namespace reflect { using Handle=UE::UObject*; UE::UObject* Get(Handle h){return h;} Handle Hold(UE::UObject* p){return p;} }
 namespace mrconfig { std::filesystem::path PluginFolder(){return "F:/unused";} }
@@ -22,6 +22,7 @@ constexpr auto& kFocusTint=uistyle::kClassic.alchemy.focusTint;
 constexpr auto& kBarInk=uistyle::kClassic.search.ink;
 '''
 barsrc=source_paths.read('search')
+bar=source_paths.function(barsrc,'const uistyle::Search& BarStyle(')   # BarTextInk reads the bar style (preset rework)
 ink=source_paths.function(barsrc,'const float* BarTextInk(')
 if not ink:
     expression=re.search(r'uix::Ink\(label, (.*?)\);',barsrc).group(1)
@@ -37,7 +38,7 @@ check(dark(BarTextInk(menus::Menu::kAlchemyFilters,false,true)),"selected effect
 check(BarTextInk(menus::Menu::kInventory,false,false)==kBarInk.data(),"other menus retain existing text colors");
 std::cout<<checks<<" checks, "<<failed<<" failures\n";return failed?1:0;}
 '''
-cpp=out/'alchemy_bar_assets_tests.cpp';cpp.write_text(prefix+colors+ink+main)
+cpp=out/'alchemy_bar_assets_tests.cpp';cpp.write_text(prefix+colors+(bar or '')+ink+main)
 exe=out/'alchemy_bar_assets_tests.exe'
 subprocess.run(['cl','/nologo','/EHsc','/std:c++latest',*source_paths.include_flags(),str(cpp),f'/Fe:{exe}',f'/Fo:{out}/'],check=True)
 sys.exit(subprocess.run([str(exe)]).returncode)

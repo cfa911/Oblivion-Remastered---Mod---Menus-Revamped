@@ -33,6 +33,7 @@ import dds_image  # noqa: E402
 MODES = ("L", "LA", "RGB", "RGBA")
 FILTERS = {"NEAREST": Image.NEAREST, "BOX": Image.Resampling.BOX, "BILINEAR": Image.BILINEAR, "LANCZOS": Image.LANCZOS}
 fails, count, per_op = [], 0, {}
+SKIPPED = []   # parts that need the game, reported after the count
 
 
 def check(ok, why, op="setup"):
@@ -49,7 +50,7 @@ def finish():
         print(f"  {op:10} {per_op[op][0]:6} checks {per_op[op][1]:5} failures")
     for f in fails[:40]:
         print("FAIL", f)
-    print(f"{count} checks, {len(fails)} failures")
+    print(f"{count} checks, {len(fails)} failures" + "".join(f"; {note}" for note in SKIPPED))
     sys.exit(1 if fails else 0)
 
 
@@ -467,7 +468,10 @@ def main():
         b.run()
         stock = stock_folder(work)
         files = sorted(stock.rglob("*.dds")) if stock else []
-        check(len(files) > 100, f"stock textures: {len(files)} found (set MR_IMAGE_STOCK or MR_PAKS/MR_RETOC/MR_DDSTOOLS)")
+        if stock is None:   # needs the game: the rest of the suite still runs
+            SKIPPED.append("stock-texture part skipped: needs the game (set MR_IMAGE_STOCK or MR_PAKS/MR_RETOC/MR_DDSTOOLS)")
+        else:
+            check(len(files) > 100, f"stock textures: {len(files)} found (set MR_IMAGE_STOCK or MR_PAKS/MR_RETOC/MR_DDSTOOLS)")
         for k, path in enumerate(files):
             stock_jobs(b, path, k, rnd)
             if k % 12 == 11:

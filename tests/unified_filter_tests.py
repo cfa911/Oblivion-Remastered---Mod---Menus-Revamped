@@ -47,8 +47,8 @@ int active=1, writes=0;
 bool searchOn=true, ownFilter=true;
 std::string queries[6];
 namespace menus {
-enum class Menu { kNone,kInventory,kMagic,kContainerYours,kContainerTheirs,kQuests , kWorldMap};
-constexpr std::size_t kMenuCount = 6;
+enum class Menu { kNone, kInventory, kMagic, kContainerYours, kContainerTheirs, kQuests, kWorldMap, kAlchemy, kAlchemyName, kAlchemyFilters, kSpellPurchase, kEnchantName, kSpellName, kSpellmaking, kCount };
+constexpr std::size_t kMenuCount = 6;   // the doubles hold the first six menus; Spellmaking is only compiled
 Menu Active() { return static_cast<Menu>(active); }
 UE::UObject* Widget(Menu m) { return &owners[int(m)]; }
 }
@@ -85,9 +85,10 @@ std::string FunctionName(UE::UFunction* f) { return f->name; }
 template<class T> bool WatchPost(Class*,T) { return true; }
 }
 namespace searchcfg {
-struct Settings { bool ownFilter=true; } config;
+struct Settings { bool ownFilter=true, ignoreAccents=false; } config;
 const Settings& Get() { config.ownFilter=ownFilter; return config; }
 }
+namespace textutil { bool Contains(const std::string& text,const std::string& query,bool) { return text.find(query)!=std::string::npos; } }
 namespace sorting {
 int category[6]{};
 std::uint64_t observed[6]{};
@@ -112,6 +113,7 @@ bool SideShownNow(menus::Menu) { return true; }
 bool MenuEnabled(menus::Menu) { return searchOn; }
 UE::UObject* BarCanvasFor(menus::Menu menu,bool) { return &owners[int(menu)]; }
 UE::UObject* ListViewOf(UE::UObject* p) { return p; }
+UE::UObject* MenuWidget(menus::Menu m) { return menus::Widget(m); }
 int ItemCount(UE::UObject* p) { return int(p->rows.size()); }
 Rows ListItemsOf(UE::UObject* p) { return p->rows; }
 std::string QueryOf(menus::Menu m) { return queries[int(m)]; }
@@ -184,6 +186,8 @@ int main() {
 """
 cpp = out / "unified_filter_tests.cpp"
 cpp.write_text(prefix + extract("struct FilterState", True) + middle
+               + extract("\tstatic bool FilterableMenu(") + "\nvoid FilterTick(menus::Menu, Clock::time_point);\n"
+               + extract("\tstatic void OnSpellmakingListPublished(")
                + extract("\tstatic void OnListPost(")
                + extract("\tvoid FilterTick(") + tests, encoding="utf-8")
 exe = out / "unified_filter_tests.exe"

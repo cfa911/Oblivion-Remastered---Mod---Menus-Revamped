@@ -297,6 +297,36 @@ namespace builder::pack
 
 		inline double PaperTone(double a_dark, double a_light, double a_panel) { return ((a_dark + a_light) / 2 + a_panel) / 2; }
 
+		// RMI-117 (pipeline.paper_rgb): a page paper colour's three channels; near-neutral (within 3) = its first number x3, the
+		// grey bake of before
+		inline std::array<double, 3> PaperRgb(const model::Value& a_c)
+		{
+			const double mx = std::max({ a_c.v[0], a_c.v[1], a_c.v[2] }), mn = std::min({ a_c.v[0], a_c.v[1], a_c.v[2] });
+			if (mx - mn <= 3) return { a_c.v[0], a_c.v[0], a_c.v[0] };
+			return { a_c.v[0], a_c.v[1], a_c.v[2] };
+		}
+		inline std::array<double, 3> PaperTones(const model::Value& a_dark, const model::Value& a_light, double a_panel)   // paper_tones
+		{
+			const auto d = PaperRgb(a_dark), l = PaperRgb(a_light);
+			return { PaperTone(d[0], l[0], a_panel), PaperTone(d[1], l[1], a_panel), PaperTone(d[2], l[2], a_panel) };
+		}
+		inline double MaxOf(const std::array<double, 3>& a_v) { return std::max({ a_v[0], a_v[1], a_v[2] }); }   // Python max() of three
+		inline std::array<double, 3> PaperRatios(const std::array<double, 3>& a_tones)   // paper_ratios
+		{
+			const double top = MaxOf(a_tones);
+			std::array<double, 3> out{};
+			for (size_t k = 0; k < 3; ++k) out[k] = top > 0 ? a_tones[k] / top : 1.0;
+			return out;
+		}
+		// tinted: a grey page bake's colour channels times the ratios (BC endpoints); all ratios 1 = unchanged
+		inline Bytes Tinted(PixelFormat a_format, const Bytes& a_body, const std::array<double, 3>& a_ratios)
+		{
+			if (a_ratios[0] == 1.0 && a_ratios[1] == 1.0 && a_ratios[2] == 1.0) return a_body;
+			return recipes::MapColours(a_format, a_body, [&](const recipes::Colour& c) {
+				return recipes::Colour{ c[0] * a_ratios[0], c[1] * a_ratios[1], c[2] * a_ratios[2] };
+			});
+		}
+
 		inline std::vector<double> RoundedLums(const Image& a_rgba, int a_alphaAbove)   // sorted round(lum(p)) of pixels with alpha > a
 		{
 			std::vector<double> v;
@@ -323,6 +353,24 @@ namespace builder::pack
 			const double low = Pct(values, 2), high = Pct(values, 98);
 			Bytes out = recipes::GreyBlocks(a_stock.format, a_stock.body, [&](double v) { return ParchmentCurve(v, low, high, a_dark, a_light); });
 			if (out.empty()) NotBc3();
+			return out;
+		}
+
+		// parchment_rgb (RMI-117): grey when both colours are neutral, else every BC endpoint's brightness through the parchment
+		// curve per channel
+		inline Bytes ParchmentRgb(const Dds& a_stock, const std::array<double, 3>& a_dark, const std::array<double, 3>& a_light)
+		{
+			auto uniform = [](const std::array<double, 3>& c) { return c[0] == c[1] && c[1] == c[2]; };
+			if (uniform(a_dark) && uniform(a_light)) return Parchment(a_stock, a_dark[0], a_light[0]);
+			auto values = RoundedLums(Decode(a_stock), 128);
+			if (values.empty()) values = { 0, 255 };
+			const double low = Pct(values, 2), high = Pct(values, 98);
+			Bytes out = recipes::MapColours(a_stock.format, a_stock.body, [&](const recipes::Colour& c) {
+				const double l = recipes::Lum(c);
+				return recipes::Colour{ ParchmentCurve(l, low, high, a_dark[0], a_light[0]), ParchmentCurve(l, low, high, a_dark[1], a_light[1]),
+					ParchmentCurve(l, low, high, a_dark[2], a_light[2]) };
+			});
+			if (out.empty() && !a_stock.body.empty()) NotBc3();
 			return out;
 		}
 
@@ -663,6 +711,7 @@ namespace builder::pack
 			double tone = 0, blur = 0;
 			bool   hasClean = false;   // the four-value form (tone, blur, clean, stain)
 			double clean = 0, stain = 0;
+			std::array<double, 3> ratios{ 1.0, 1.0, 1.0 };   // RMI-117: the inverted paper per channel (paper_ratios)
 		};
 
 		inline Bytes AltarPanel(const Dds& a_stock, const std::array<double, 3>& a_metal, const std::array<double, 3>* a_paper, const Dds* a_mask, int a_channel,
@@ -725,7 +774,7 @@ namespace builder::pack
 				const double        grain = v > 0 ? std::min(1.2, std::max(0.8, py::Pow(v / mean, 0.6))) : 0.8;
 				const auto          m = AltarMetal(p, a_metal);
 				for (int k = 0; k < 3; ++k) {
-					const double tint = a_invert ? inverted[i] : (*a_paper)[static_cast<size_t>(k)] * grain;
+					const double tint = a_invert ? inverted[i] * a_invert->ratios[static_cast<size_t>(k)] : (*a_paper)[static_cast<size_t>(k)] * grain;
 					double       c = tint * w + m[static_cast<size_t>(k)] * (1 - w);
 					c = c * (1 - g) + p[k] * g;
 					result.px[i * 4 + static_cast<size_t>(k)] = py::Clip8(py::Round(c));
@@ -1235,6 +1284,7 @@ namespace builder::pack
 		};
 		auto num = [](std::string_view s) { return recipes::ParseFloat(s); };
 		auto tone = [&] { return PaperTone(v("parchmentDark").v[0], v("parchmentLight").v[0], v("panel").v[0]); };
+		auto tones = [&] { return PaperTones(v("parchmentDark"), v("parchmentLight"), v("panel").v[0]); };
 		const auto& stock = a_stock;
 		try {
 			const auto info = Recipe(a_recipe, a_data);
@@ -1261,8 +1311,11 @@ namespace builder::pack
 			} else if (kind == "paper_invert" || kind == "page_invert") {
 				const auto [blur, scale] = Partition(arg);
 				const double s = scale.empty() ? 1.0 : num(scale);
-				if (kind == "paper_invert") out = InvertPaper(stock, s * tone(), num(blur));
-				else out = InvertPaper(stock, s * tone(), num(blur), InvertMode::Frame, v("frame").v[0], v("panel").v[0]);
+				// RMI-117: grey at the brightest channel's tone, then each channel scaled (Tinted)
+				if (kind == "paper_invert") out = Tinted(stock.format, InvertPaper(stock, s * MaxOf(tones()), num(blur)), PaperRatios(tones()));
+				else
+					out = Tinted(stock.format, InvertPaper(stock, s * MaxOf(tones()), num(blur), InvertMode::Frame, v("frame").v[0], v("panel").v[0]),
+						PaperRatios(tones()));
 			} else if (kind == "details_invert") {
 				const auto [dark, light] = DetailsBand(stock, v("detailsPage").v[0]);
 				out = InvertPaper(stock, (dark + light) / 2.0, num(arg), InvertMode::Shadow);
@@ -1280,8 +1333,9 @@ namespace builder::pack
 			} else if (kind == "charcoal_paper") {
 				if (!a_inputs.stock) throw RecipeSkip{ "charcoal_paper needs the stock page texture" };
 				const Dds page = NeedStock(a_inputs, arg == "quests" ? "T_QuestPage_PaperBackground" : "T_Enchantment_Tab_Paper");
-				if (arg == "quests") out = QuestTab(stock, page, tone() * 0.7);
-				else out = CharcoalPaper(stock, std::string(arg), page, tone());
+				const auto ts = tones();   // RMI-117: grey at the brightest channel's tone, then tinted per channel
+				if (arg == "quests") out = Tinted(stock.format, QuestTab(stock, page, MaxOf(ts) * 0.7), PaperRatios(ts));
+				else out = Tinted(stock.format, CharcoalPaper(stock, std::string(arg), page, MaxOf(ts)), PaperRatios(ts));
 			} else if (kind == "quest_icon") out = QuestIcon(stock, v("menuTitle"), v("effectIcon"));
 			else if (a_recipe == "ink_gold") out = InkGold(stock, v("effectIcon"), v("frame"));
 			else if (a_recipe == "white_backing") out = WhiteBacking(stock);
@@ -1312,7 +1366,9 @@ namespace builder::pack
 					const auto [blur, rest2] = Partition(rest);
 					const auto [clean, stain] = Partition(rest2);
 					PanelInvert inv;
-					inv.tone = tone();
+					const auto ts = tones();
+					inv.tone = MaxOf(ts);
+					inv.ratios = PaperRatios(ts);
 					inv.blur = blur.empty() ? 0 : num(blur);
 					if (!clean.empty() || !stain.empty()) {
 						inv.hasClean = true;
@@ -1321,13 +1377,22 @@ namespace builder::pack
 					}
 					out = AltarPanel(stock, rgb(std::string(metal)), nullptr, mask, 0, &inv);
 				}
-			} else if (a_recipe == "parchment:enchanting") out = Parchment(stock, v("parchmentDark").v[0] * 0.60, v("parchmentLight").v[0] * 0.82);
+			} else if (a_recipe == "parchment:enchanting") {
+				const auto& d = v("parchmentDark");
+				const auto& l = v("parchmentLight");
+				model::Value ds = d, ls = l;
+				for (size_t k = 0; k < 3; ++k) {
+					ds.v[k] = d.v[k] * 0.60;
+					ls.v[k] = l.v[k] * 0.82;
+				}
+				out = ParchmentRgb(stock, PaperRgb(ds), PaperRgb(ls));
+			}
 			else if (a_recipe == "details_page") {
 				const double tint = v("detailsPage").v[0];
 				std::array<int, 256> table{};
 				for (int i = 0; i < 256; ++i) table[static_cast<size_t>(i)] = py::Srgb(py::Linear(i) * tint);
 				out = PerPixel(stock, [&](const std::uint8_t* p) { return std::array<double, 3>{ double(table[p[0]]), double(table[p[1]]), double(table[p[2]]) }; });
-			} else if (a_recipe == "parchment") out = Parchment(stock, v("parchmentDark").v[0], v("parchmentLight").v[0]);
+			} else if (a_recipe == "parchment") out = ParchmentRgb(stock, PaperRgb(v("parchmentDark")), PaperRgb(v("parchmentLight")));   // RMI-117
 			else if (a_recipe == "alchemy") out = Alchemy(stock, rgb("alchemyMetal"), rgb("alchemyStone"));
 			else if (a_recipe == "tab_strip") out = TabStrip(stock, rgb("enchantingTabIcon"), rgb("enchantingTabPaper"), a_inputs);
 			else if (a_recipe == "tab_paper") out = TabPaper(stock, a_name, a_values, a_inputs, a_data);

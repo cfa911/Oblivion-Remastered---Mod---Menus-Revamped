@@ -142,6 +142,7 @@ namespace sorting
 			std::vector<InventoryClip> inventoryClips;
 			std::array<std::array<double, 2>, kSorts + 3> inventoryTranslations{};
 			std::array<reflect::Handle, inventoryheaders::kGuides> inventoryHeaderGuides{};
+			unsigned inventoryHeaderSkinGeneration = 0;   // darkstyle::Generation() the guides were painted with (RMI-116)
 			inventoryheaders::Box inventoryMeasuredList, inventoryMeasuredStatus;
 			std::array<inventoryheaders::Box, kSorts> inventoryMeasuredColumns{};
 			double inventoryMeasuredNameX=0;

@@ -47,6 +47,7 @@ namespace enchantedfilter { enum class Status : signed char { Unknown=-1, Plain=
 std::uint64_t now=1000;
 #define GetTickCount64() now
 namespace logger { template<class... T> void warn(T...) {} }
+namespace container { bool barter=true; bool IsBarter() { return barter; } }   // the evaluator asks it for the barter stolen filter
 namespace geardata {
 struct Entry { int index; std::uint32_t tags; bool valid; };
 struct RequestInfo { unsigned slot; std::vector<int> indices,native; };
@@ -226,7 +227,10 @@ int main() {
     check(sorting::Evaluate(3,Rows{&p1,&p2},40)==Rows{&p2},"player container/barter side honours stolen-only");
     sorting::g_pickers[3].stolenOnly=true;
     UE::UObject o1{60,0,80,0},o2{61,0,81,1};
-    check(sorting::Evaluate(4,Rows{&o1,&o2},40)==Rows({&o1,&o2}),"merchant/container side is never stolen-filtered");
+    check(sorting::Evaluate(4,Rows{&o1,&o2},40)==Rows({&o1,&o2}),"merchant side of a barter is never stolen-filtered");
+    container::barter=false;   // RMI-094: a container's own side (not a barter) has the stolen toggle and filter
+    check(sorting::Evaluate(4,Rows{&o1,&o2},42)==Rows{&o2},"container side (not a barter) honours stolen-only");
+    container::barter=true;
     sorting::g_pickers[0].kind=1; sorting::g_pickers[0].stolenOnly=true;
     check(sorting::Evaluate(2,Rows{&legal,&stolen},41)==Rows({&legal,&stolen}),"Magic is never stolen-filtered");
 // Enchanted toggle must invalidate the same-generation cache and intersect existing predicates.

@@ -73,10 +73,20 @@ int main()
 
 	const Dds stock{ PixelFormat::DXT5, 64, 32, 1, EncodeBc(Synthetic(), BcFormat::DXT5) };
 	const PackData data;
+	Values red = values;   // RMI-117: "red|<recipe>" cases bake a coloured page pick, the stock callback answers the same texture
+	red["parchmentDark"] = V3(40, 6, 6);
+	red["parchmentLight"] = V3(242, 28, 28);
+	BakeInputs withStock;
+	withStock.stock = [&](const std::string&, Dds& a_out) {
+		a_out = stock;
+		return true;
+	};
 	for (const auto& e : kExpect) {
-		Bytes       out;
-		std::string skip;
-		const bool  ok = BakeTextureAll(e.recipe, "T_Synthetic", stock, values, data, BakeInputs{}, out, skip);
+		Bytes             out;
+		std::string       skip;
+		const std::string name = e.recipe;
+		const bool        isRed = name.rfind("red|", 0) == 0;
+		const bool        ok = BakeTextureAll(isRed ? name.substr(4) : name, "T_Synthetic", stock, isRed ? red : values, data, isRed ? withStock : BakeInputs{}, out, skip);
 		if (*e.sha256) {
 			Check(ok, std::string(e.recipe) + ": baked (C++ skipped: " + skip + ")");
 			Check(ok && Sha256Hex(out) == e.sha256, std::string(e.recipe) + ": the same bytes as pipeline.py");

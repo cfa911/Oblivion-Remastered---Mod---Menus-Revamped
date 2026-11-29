@@ -28,8 +28,9 @@ class MigrationTests(unittest.TestCase):
             before = search.read_bytes()
             migration.stage(old, new)
             config = migration.read_ini(new / "MenusRevamped.ini")
-            self.assertEqual(config["Bar"]["uX"], "345")
-            self.assertFalse(config.has_section("Inventory"))  # old Bar-derived positions remain derived
+            # 2.0.0 removed the 1.x [Bar] place fallbacks (src/search/SearchConfig.cpp): the import drops the unread keys
+            self.assertFalse(config.has_option("Bar", "uX"))
+            self.assertFalse(config.has_section("Inventory"))
             self.assertEqual(config["Search"]["bMagic"], "0")
             self.assertEqual(config["SearchKeyboard"]["uHoldMs"], "650")
             self.assertEqual(config["Controller"]["bReturnToListAfterFilter"], "0")
