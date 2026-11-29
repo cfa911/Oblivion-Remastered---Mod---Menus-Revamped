@@ -725,10 +725,11 @@ def neutral_paper_blocks(dds, rgba, tolerance=8):   # 8: the paper colour (24,25
             out[head + at + 8:head + at + 16] = fs[at + 8:at + 16]
     return bytes(out)
 
-def altar_panel_texture(stock_dds, metal, paper, work, mask=None, invert=None):
+def altar_panel_texture(stock_dds, metal, paper, work, mask=None, invert=None, ratios=(1.0, 1.0, 1.0)):
     """A right-panel frame recoloured per pixel (owner run 2026-11-11: block-wise endpoints left metal-coloured specks in the
     paper, and the gems were recoloured): the paper weight map is median-filtered so grain specks stay paper, the paper keeps
-    a soft grain, and stock blue/cyan gems keep their colour. BC3 re-encoded with the stock alpha; uncompressed written as is."""
+    a soft grain, and stock blue/cyan gems keep their colour. BC3 re-encoded with the stock alpha; uncompressed written as is.
+    `ratios`: the inverted paper's channels times these (RMI-117: a coloured page pick, paper_tones / their maximum)."""
     from PIL import ImageFilter
     image = decode_rgba(stock_dds)
     px = image.get_flattened_data()
@@ -778,7 +779,7 @@ def altar_panel_texture(stock_dds, metal, paper, work, mask=None, invert=None):
         w, g = w / 255, g / 255
         grain = min(1.2, max(0.8, (v / mean) ** 0.6)) if v > 0 else 0.8
         m = altar_metal(p, metal)
-        tint = [inverted[i]] * 3 if inverted is not None else [pc * grain for pc in paper]
+        tint = [inverted[i] * r for r in ratios] if inverted is not None else [pc * grain for pc in paper]
         c = [tc * w + mc * (1 - w) for tc, mc in zip(tint, m)]
         c = [cc * (1 - g) + sc * g for cc, sc in zip(c, p[:3])]
         out.append(tuple(max(0, min(255, round(x))) for x in c) + (p[3],))
@@ -1122,6 +1123,43 @@ def paper_tone(dark, light, panel):
     """The shared paper tone of the container panel, the Inventory page and the Magic page (RMI-091, owner 2026-11-13:
     "approximate the colours between inv and the containers"): halfway between the parchment band's centre and the panel."""
     return ((dark + light) / 2 + panel) / 2
+
+
+def paper_rgb(colour):
+    """A page paper colour's three channels (RMI-117); a near-neutral pick (channels within 3) is its first number three times,
+    the grey bake of before (the Dark pack's bytes stay)."""
+    return [colour[0]] * 3 if max(colour[:3]) - min(colour[:3]) <= 3 else list(colour[:3])
+
+
+def paper_tones(v):
+    """paper_tone per channel of parchmentDark / parchmentLight (the panel's first number, as before)."""
+    return [paper_tone(d, l, v["panel"][0]) for d, l in zip(paper_rgb(v["parchmentDark"]), paper_rgb(v["parchmentLight"]))]
+
+
+def paper_ratios(tones):
+    """Each channel's share of the brightest (RMI-117): the tone recipes bake grey at max(tones), then scale per channel."""
+    top = max(tones)
+    return [t / top if top > 0 else 1.0 for t in tones]
+
+
+def tinted(data, ratios):
+    """A grey page bake coloured (RMI-117): every colour channel times its ratio (BC endpoints; map_colours). No ratio below 1:
+    the bytes unchanged."""
+    if all(r == 1.0 for r in ratios):
+        return data
+    return map_colours(data, lambda c: tuple(x * r for x, r in zip(c, ratios)))
+
+
+def parchment_rgb(stock_dds, dark, light):
+    """parchment with colours (RMI-117): grey (the first numbers) when both are neutral, else every BC colour endpoint's
+    brightness through the parchment curve per channel (map_colours)."""
+    dark, light = paper_rgb(dark), paper_rgb(light)
+    if len(set(dark)) == 1 and len(set(light)) == 1:
+        return parchment(stock_dds, dark[0], light[0])
+    image = decode_rgba(stock_dds)
+    values = sorted(round(lum(p)) for p in image.get_flattened_data() if p[3] > 128) or [0, 255]
+    low, high = values[len(values) * 2 // 100], values[len(values) * 98 // 100]
+    return map_colours(stock_dds.read_bytes(), lambda c: tuple(parchment_curve(lum(c), low, high, d, l) for d, l in zip(dark, light)))
 
 
 def smooth_grain(stock_dds, dark, light, blur, amount, mid=None):
@@ -1995,12 +2033,12 @@ def recipe(name):
         # tone (owner 2026-11-13: 0.7 = "30% darker"); the frame and panel curve are not scaled
         blur, _, scale = arg.partition(":")
         blur, scale = float(blur), float(scale or 1)
+        # RMI-117: baked grey at the brightest channel's tone, then each channel scaled (tinted)
         if kind == "paper_invert":
-            return (), ("parchmentDark", "parchmentLight", "panel"), lambda dds, v, work, stock: invert_paper(
-                dds, scale * paper_tone(v["parchmentDark"][0], v["parchmentLight"][0], v["panel"][0]), blur)
-        return (), ("frame", "panel", "parchmentDark", "parchmentLight"), lambda dds, v, work, stock: invert_paper(
-            dds, scale * paper_tone(v["parchmentDark"][0], v["parchmentLight"][0], v["panel"][0]), blur, "frame",
-            v["frame"][0], v["panel"][0])
+            return (), ("parchmentDark", "parchmentLight", "panel"), lambda dds, v, work, stock: tinted(invert_paper(
+                dds, scale * max(paper_tones(v)), blur), paper_ratios(paper_tones(v)))
+        return (), ("frame", "panel", "parchmentDark", "parchmentLight"), lambda dds, v, work, stock: tinted(invert_paper(
+            dds, scale * max(paper_tones(v)), blur, "frame", v["frame"][0], v["panel"][0]), paper_ratios(paper_tones(v)))
     if kind == "details_invert":   # details_invert:<blur> (RMI-091 round 3: the details page, its own tone)
         return ("detailsPage",), (), lambda dds, v, work, stock: invert_paper(
             dds, details_tone(dds, v["detailsPage"]), float(arg), "shadow")
@@ -2024,11 +2062,11 @@ def recipe(name):
         def strip_on_paper(dds, v, work, stock):
             if stock is None:
                 raise SkipAsset("charcoal_paper needs the stock page texture")
-            tone = paper_tone(v["parchmentDark"][0], v["parchmentLight"][0], v["panel"][0])
-            page = stock(CHARCOAL_PAPER[arg])
+            tones = paper_tones(v)   # RMI-117: grey at the brightest channel's tone, then tinted per channel
+            tone, page = max(tones), stock(CHARCOAL_PAPER[arg])
             if arg == "quests":
-                return quest_tab_texture(dds, page, tone * 0.7, work)
-            return charcoal_paper_texture(dds, arg, page, tone)
+                return tinted(quest_tab_texture(dds, page, tone * 0.7, work), paper_ratios(tones))
+            return tinted(charcoal_paper_texture(dds, arg, page, tone), paper_ratios(tones))
         return (), ("panel", "parchmentDark", "parchmentLight"), strip_on_paper
     if kind == "quest_icon":
         return (), ("menuTitle", "effectIcon"), lambda dds, v, work, stock: quest_icon_texture(
@@ -2082,9 +2120,11 @@ def recipe(name):
         def panel_invert(dds, v, work, stock):
             name, channel = PANEL_MASKS.get(Path(dds).stem, (None, 0))
             mask = (stock(name), channel) if name and stock else None
-            tone = paper_tone(v["parchmentDark"][0], v["parchmentLight"][0], v["panel"][0])
+            tones = paper_tones(v)   # RMI-117: the paper per channel (ratios of the brightest tone)
+            tone = max(tones)
             return altar_panel_texture(dds, v[metal_key], None, work, mask,
-                                       (tone, float(blur or 0), float(clean or 0), float(stain or 0)) if clean or stain else (tone, float(blur or 0)))
+                                       (tone, float(blur or 0), float(clean or 0), float(stain or 0)) if clean or stain else (tone, float(blur or 0)),
+                                       paper_ratios(tones))
         return (), (metal_key, "panel", "parchmentDark", "parchmentLight"), panel_invert
     if kind == "altar_panel":
         def panel(dds, v, work, stock):
@@ -2094,8 +2134,8 @@ def recipe(name):
         return (), (arg, "altarPaper"), panel
     if name == "parchment:enchanting":
         # Match the darker left-page reference using the existing parchment controls.
-        return (), ("parchmentDark", "parchmentLight"), lambda dds, v, work, stock: parchment(
-            dds, v["parchmentDark"][0] * 0.60, v["parchmentLight"][0] * 0.82)
+        return (), ("parchmentDark", "parchmentLight"), lambda dds, v, work, stock: parchment_rgb(
+            dds, [c * 0.60 for c in v["parchmentDark"][:3]], [c * 0.82 for c in v["parchmentLight"][:3]])
     if kind == "rich_row":   # a data table, not a texture: build() patches its .uexp (no DDS)
         row, _, colour = arg.partition(":")
         return (), (colour,), lambda uexp, v, work, stock: rich_row_colour(uexp, row, v[colour])
@@ -2106,8 +2146,8 @@ def recipe(name):
         "details_page": (("detailsPage",), (), lambda dds, v, work, stock: tint_rgb_keep_alpha(dds, v["detailsPage"], work)),
         "panel": ((), ("frame", "panel"), lambda dds, v, work, stock: endpoint_curve(
             dds.read_bytes(), lambda b: panel_gray(b, v["frame"][0], v["panel"][0]))),
-        "parchment": ((), ("parchmentDark", "parchmentLight"), lambda dds, v, work, stock: parchment(
-            dds, v["parchmentDark"][0], v["parchmentLight"][0])),
+        "parchment": ((), ("parchmentDark", "parchmentLight"), lambda dds, v, work, stock: parchment_rgb(
+            dds, v["parchmentDark"], v["parchmentLight"])),   # RMI-117: all three numbers
         "alchemy": ((), ("alchemyMetal", "alchemyStone"), lambda dds, v, work, stock: alchemy(
             dds, v["alchemyMetal"], v["alchemyStone"])),
         "tab_strip": ((), ("enchantingTabIcon", "enchantingTabPaper"), lambda dds, v, work, stock: tab_strip_texture(
