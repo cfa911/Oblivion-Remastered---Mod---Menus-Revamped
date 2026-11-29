@@ -5,8 +5,8 @@
 // the live preview (LivePreview.h) only ever receives shown's text.
 // - Preview press: the roles (Colours tab groups) changed since the session start go into shown; Advanced elements with their
 //   own value stay as shown has them; elements outside the roles never change on a press.
-// - page (paper) roles only get lighter or darker: the session-start colour of each member, scaled in linear light by the
-//   role's luminance change (hue kept), never the picked colour itself.
+// - page (paper) roles like every role: the picked colour, so the preview shows exactly what the bake does (owner
+//   2026-11-28, superseding an earlier "lighter or darker only" rule).
 // - the Runtime tab keys go into shown at once on every edit (no press).
 // Nothing here is stored: shown lives in memory and is gone on relaunch. Tests: tests/ingame_preview_select_tests.cpp.
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -21,9 +21,6 @@
 
 namespace builder::preview
 {
-	// the page roles: brightness only
-	inline bool IsPageRole(std::string_view a_role) { return a_role == "paperShadow" || a_role == "paperLight"; }
-
 	namespace detail
 	{
 		inline bool SameRgb(const std::array<double, 3>& a_a, const std::array<double, 3>& a_b)
@@ -31,11 +28,6 @@ namespace builder::preview
 			for (size_t i = 0; i < 3; ++i)
 				if (!(std::fabs(a_a[i] - a_b[i]) <= model::kTolerance)) return false;
 			return true;
-		}
-
-		inline double LinearY(const std::array<double, 3>& a_rgb)   // relative luminance in linear light (sRGB 0-255 in)
-		{
-			return 0.2126 * model::Linear(a_rgb[0]) + 0.7152 * model::Linear(a_rgb[1]) + 0.0722 * model::Linear(a_rgb[2]);
 		}
 
 		inline std::string Short(const char* a_label)   // "Body text (all menus)" -> "Body text"
@@ -61,19 +53,6 @@ namespace builder::preview
 		return out;
 	}
 
-	// a page member: its session-start value (sRGB 0-255, or one grey) scaled in linear light by Y(now role) / Y(start role)
-	inline model::Value Brighter(const model::Value& a_start, const std::array<double, 3>& a_roleStart, const std::array<double, 3>& a_roleNow)
-	{
-		const double from = detail::LinearY(a_roleStart), to = detail::LinearY(a_roleNow);
-		model::Value out = a_start;
-		const int    n = std::min(a_start.n, 3);
-		for (int i = 0; i < n; ++i) {
-			const double l = from > 1e-9 ? model::Linear(a_start.v[i]) * (to / from) : to;   // from black: a neutral grey
-			out.v[i] = std::max(0.0, std::min(255.0, model::PyRound(model::SrgbExact(l))));
-		}
-		return out;
-	}
-
 	// Preview press: the changed roles into a_shown (a role set back to its start: its start values); returns the changed
 	// roles' short labels (the status line names them)
 	inline std::vector<std::string> Press(model::ColourModel& a_shown, const model::ColourModel& a_start, const model::ColourModel& a_now)
@@ -88,14 +67,7 @@ namespace builder::preview
 					detail::Copy(a_shown, a_start, m);
 					continue;
 				}
-				const auto kind = a_now.ByKey(m).kind;
-				if (IsPageRole(r.key)) {
-					if (kind != model::Kind::Rgb && kind != model::Kind::Grey) continue;   // not 0-255: left as shown
-					std::string error;
-					a_shown.SetText(m, model::Join(Brighter(a_start.ByKey(m).value, a_start.RoleValue(r.key), a_now.RoleValue(r.key))), error);
-				} else {
-					detail::Copy(a_shown, a_now, m);
-				}
+				detail::Copy(a_shown, a_now, m);   // page groups too: the live preview bakes them with the build's recipes
 			}
 		}
 		return labels;

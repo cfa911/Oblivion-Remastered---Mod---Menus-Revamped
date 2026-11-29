@@ -795,7 +795,7 @@ namespace builder::shell
 		ImGui::SameLine();
 		if (ImGui::Button("Preview colours")) PreviewColours();
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Shows the colour groups you changed this session in the open menus (pages only lighter or darker).\n"
+			ImGui::SetTooltip("Shows the colour groups you changed this session in the open menus, as the build will bake them.\n"
 			                  "Nothing is saved: the preview is gone after a game restart.");
 		ImGui::SameLine();
 		if (ImGui::Button("Reset to Dark")) {
