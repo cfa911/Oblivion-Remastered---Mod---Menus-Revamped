@@ -1,7 +1,7 @@
 # Current project: Menus Revamped
 
 This repository was renamed from Sorting Overhaul to Menus Revamped. Current context:
-`mods/menus-revamped/START-HERE.md` and `docs/mods/menus-revamped.md` in the KB.
+`mods/menus-revamped/START-HERE.md` and `docs/reference/mod-menus-revamped.md` in the KB.
 Continue using the `sorting-overhaul` source claim until the repository/resource
 is explicitly renamed in the claim tool. Search, keyboard and picker are internal modules;
 Smooth Menus is excluded. The older preflight below still applies.
@@ -14,8 +14,8 @@ If its main checkout lacks a current mod page/hand-off, inspect its `git worktre
 and use the relevant current KB worktree; say which checkout and commit you read.
 
 **Before the first edit, build, deployment, or release in a session:**
-1. Read the knowledge repository's `AGENTS.md`, `CLAUDE.md`, `docs/lessons-learned.md`,
-   `docs/mods/menus-revamped.md`, and the latest hand-off in `mods/menus-revamped/session-log.md`.
+1. Read the knowledge repository's `AGENTS.md` (its one rulebook; its `CLAUDE.md` only imports it), `docs/lessons-learned.md`,
+   `docs/reference/mod-menus-revamped.md`, and the latest hand-off in `mods/menus-revamped/session-log.md`.
    Follow its working rules. If the KB is unavailable, stop and ask; do not substitute memory.
 2. **Report back visibly before editing**: the KB paths read and current KB commit; the latest
    relevant hand-off and next step; this mod's repository URL, current branch and worktree;
