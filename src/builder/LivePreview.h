@@ -3,7 +3,7 @@
 // owner decision 4). A colour edit in a live role re-bakes every texture whose recipe reads it (the build's own bake,
 // LivePreviewCore.h) on a worker thread, latest edit wins; the game thread finds each loaded UTexture2D's ID3D12Resource
 // (validated by its desc); the render thread copies the baked mips into it on the game's queue (KB
-// docs/reverse-engineering/dark-mode-ui.md "Loaded UI textures in GPU memory"). The stock pixels come from a retoc extraction
+// docs/reference/reverse-engineering-dark-mode-ui.md "Loaded UI textures in GPU memory"). The stock pixels come from a retoc extraction
 // cached in MenusRevamped/PackBuilder/PreviewCache, made once in the background on the first edit and reused afterwards.
 // Log marker MR-LIVE-PREVIEW.
 #include <filesystem>

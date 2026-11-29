@@ -3,7 +3,7 @@
 //   game thread (GameTick): UTexture2D -> ID3D12Resource, checked against the baked size and format
 //   render thread (Record/Submitted, the overlay's Present): barrier 0xC0 -> COPY_DEST -> 0xC0 and one copy per mip from an
 //   upload buffer, released once the fence passes
-// Facts used: KB docs/reverse-engineering/dark-mode-ui.md "Loaded UI textures in GPU memory" (game 1.512.105.0).
+// Facts used: KB docs/reference/reverse-engineering-dark-mode-ui.md "Loaded UI textures in GPU memory" (game 1.512.105.0).
 // Phase 4b: every colour-file key is live; widget colour literals go to LiveWidgets.cpp; GameTick keeps re-resolving every
 // preview made this session (g_latest, a few assets per tick) so a menu opened later is painted too; a streamed texture gets
 // the package mips from its resident top size (MipWindow); the overlay records the copies even while the window is closed.

@@ -357,7 +357,7 @@ namespace builder::pack::live
 
 	// the setter LiveWidgets calls for a colour property, so the game redraws the widget at once ("" when it has none).
 	// "Color" is the game's text prefab WBP_AltarTextBlock: its own variable (+0x2F8) and SetColor, which passes the colour
-	// to the inner text (docs/alchemy/probe-runs.md); the bake writes the prefab's literal into that variable.
+	// to the inner text (docs/reference/alchemy-probe-runs.md); the bake writes the prefab's literal into that variable.
 	inline std::string SetterFor(std::string_view a_property)
 	{
 		if (a_property == "Color") return "SetColor";
