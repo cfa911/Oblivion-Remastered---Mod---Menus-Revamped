@@ -32,7 +32,7 @@ namespace sorting
 
 		static std::uint32_t FormID(UE::UObject* form)
 		{
-			// UTESForm::m_formID +0x28, recorded in docs/inventory/internals.md
+			// UTESForm::m_formID +0x28, recorded in docs/reference/inventory-internals.md
 			// for game 1.512.105.0. This native member need not be a UPROPERTY.
 			__try { return form ? *reinterpret_cast<std::uint32_t*>(reinterpret_cast<std::uint8_t*>(form) + 0x28) : 0; }
 			__except (EXCEPTION_EXECUTE_HANDLER) { return 0; }

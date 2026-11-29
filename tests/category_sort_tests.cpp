@@ -71,7 +71,7 @@ int main()
 	check(itemtags::Includes(5, itemtags::MiscTags(39, 0x1234, 0)), "key 5");
 	check(itemtags::Includes(6, itemtags::MiscTags(27, 0x1234, 0)), "plain misc = Other 6");
 	// Owner 2026-11-08: Sigil (SGST), Welkynd (0x191, Shivering Isles copy 0x12D15) and Varla (0x194) stones are Tools;
-	// the main-quest Great Welkynd Stone (0x345AF) stays Other (KB docs/inventory/alchemy-misc-2026-10-25.md).
+	// the main-quest Great Welkynd Stone (0x345AF) stays Other (KB docs/reference/inventory-alchemy-misc-2026-10-25.md).
 	for (std::uint32_t id : { 0x191u, 0x194u, 0x12D15u }) check(itemtags::MiscTags(27, id, 0) == 1u, "Welkynd / Varla stone = Tools only");
 	check(itemtags::MiscTags(42, 0x1234, 0) == 1u, "sigil stone = Tools only");
 	check(itemtags::MiscTags(27, 0x345AF, 0) == (1u << 5), "Great Welkynd Stone stays Other");

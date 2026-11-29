@@ -187,7 +187,7 @@ namespace itemtags
 	}
 
 	// Effect code -> potion or poison group. Every positive alchemy effect (UESP Oblivion:Alchemy_Effects) has a
-	// potion group; every all-hostile master poison has a poison group (coverage: docs/inventory/alchemy-misc).
+	// potion group; every all-hostile master poison has a poison group (coverage: docs/reference/inventory-alchemy-misc).
 	struct EffectGroup { std::uint32_t code; Alchemy group; };
 	inline constexpr EffectGroup kAlchemyGroups[]{
 		{ Code('R', 'E', 'H', 'E'), Alchemy::Restore }, { Code('R', 'E', 'S', 'P'), Alchemy::Restore },

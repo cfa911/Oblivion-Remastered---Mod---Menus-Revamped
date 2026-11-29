@@ -66,7 +66,7 @@ int main(int argc, char** argv)
 		WaitForSingleObject(event, INFINITE);
 	};
 
-	// the game's back buffer format (KB techniques/in-game-imgui-overlay.md: R10G10B10A2_UNORM); read back and widened to 8 bits
+	// the game's back buffer format (KB docs/how-to/in-game-imgui-overlay.md: R10G10B10A2_UNORM); read back and widened to 8 bits
 	const DXGI_FORMAT format = DXGI_FORMAT_R10G10B10A2_UNORM;
 	D3D12_HEAP_PROPERTIES defaultHeap{ D3D12_HEAP_TYPE_DEFAULT }, readbackHeap{ D3D12_HEAP_TYPE_READBACK };
 	D3D12_RESOURCE_DESC td{ D3D12_RESOURCE_DIMENSION_TEXTURE2D, 0, width, height, 1, 1, format, { 1, 0 }, D3D12_TEXTURE_LAYOUT_UNKNOWN,

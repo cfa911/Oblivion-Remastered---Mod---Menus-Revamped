@@ -2,7 +2,7 @@
 the details page and the Inventory page (which gets a paper grain on its own tone instead of a flat colour), the Magic page
 art (MagicPage.png, a PNG: grain, no BC encoding), and the thin lines around the container name in the lighter accent.
 
-Facts (KB docs/inventory/internals.md "Container panel and header-line art", game 1.512.105.0): the lines are rows 60-62 and
+Facts (KB docs/reference/inventory-internals.md "Container panel and header-line art", game 1.512.105.0): the lines are rows 60-62 and
 194-196 of T_Trading_Title_Background (also Recharge, Repair, Spell Purchase, Training), tinted (0.5469, 0.4519, 0.3276) on
 the take side at WBP_ModernMenu_Container .uexp 115088; the ordered 4x4 dither showed as lines and points on screen."""
 import json

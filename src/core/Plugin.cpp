@@ -30,7 +30,7 @@ OBSE_PLUGIN_LOAD(const OBSE::LoadInterface* obse)
 	mrconfig::Load();
 	const auto level = static_cast<spdlog::level::level_enum>(std::clamp(mrconfig::Get().search.logLevel, 0, 4));
 	logger::set_level(level, level);
-	darkpack::Apply(obse->RuntimeVersion().string());   // colour file, manifest check and pack switch, before the engine mounts ~mods (KB docs/reverse-engineering/dark-mode-ui.md "Pak mount timing")
+	darkpack::Apply(obse->RuntimeVersion().string());   // colour file, manifest check and pack switch, before the engine mounts ~mods (KB docs/reference/reverse-engineering-dark-mode-ui.md "Pak mount timing")
 	builder::Install();   // in-game Pack Builder: DXGI factory hooks before the renderer makes its swap chain
 	logger::info("MR-MAP-SEARCH-20261101: world-map results and native marker focus");
 	logger::warn("Menus Revamped MR-SMOOTH-20261027-R3: latest-side quiescent hover replay; integrated hover throttle and object guard; standalone SmoothMenus must be disabled");

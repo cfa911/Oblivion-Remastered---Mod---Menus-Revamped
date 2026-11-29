@@ -317,7 +317,7 @@ tex_paths = source_paths.function(alchemy, "constexpr const wchar_t* kTexPaths[]
 check("T_Category_All_items" in alchemy and "Category-All.png" not in alchemy,
       "Alchemy r2: the category sort icon is the game's T_Category_All_items, not the mod's Category-All.png copy")
 # Round 4 (owner 2026-11-11: "a full native dark mode", baked like the rest): blueprint colour literals are patched in the
-# pack at verified .uexp offsets (KB docs/alchemy/internals.md "Blueprint colour literals"): the Filters row boxes (row and the
+# pack at verified .uexp offsets (KB docs/reference/alchemy-internals.md "Blueprint colour literals"): the Filters row boxes (row and the
 # Must Contain button, both Alchemy-only), the effect names under the ingredient list, the potion name field's text colour.
 BP = {"UI/Modern/GameMenuLayer/Alchemy/Filters/WBP_ModernMenu_FilterEffectEntry": "bp_colour:WBP_ModernMenu_FilterEffectEntry",
       "UI/Modern/GameMenuLayer/Common/WBP_ModernPrefab_SelectableButton": "bp_colour:WBP_ModernPrefab_SelectableButton",

@@ -3,7 +3,7 @@ oposite"): the stock container (take) side draws its panel over its tab row. `co
 [OverlaySlot_5 cont_take_tabs (307), OverlaySlot_4 cont_take_background (306), OverlaySlot_6 list (308)], while the give side
 is [panel, tabs, list]. Fix (Custom pack, bp_colour:WBP_ModernMenu_Container): swap the first two int32 entries at .uexp
 112631 / 112635 (stock-checked), so the take side draws [panel, tabs, list] like the give side and the Inventory.
-Facts: KB docs/inventory/internals.md "Container tab row vs panel draw order" (game 1.512.105.0)."""
+Facts: KB docs/reference/inventory-internals.md "Container tab row vs panel draw order" (game 1.512.105.0)."""
 import json
 import struct
 import sys

@@ -1,6 +1,6 @@
 #pragma once
 // In-game Pack Builder Phase 1: pure rules of the overlay (unit-tested in tests/ingame_overlay_rules_tests.cpp).
-// KB mods/menus-revamped/evidence/in-game-pack-builder-plan.md, technique techniques/in-game-imgui-overlay.md.
+// KB mods/menus-revamped/evidence/in-game-pack-builder-plan.md, technique docs/how-to/in-game-imgui-overlay.md.
 // - CloseWatch: the window closes by itself when the game state under it changes (a menu opens, closes or switches,
 //   the world goes away for a loading screen or the main menu).
 // - GearRect: where the gear button that opens the window sits (owner decision 2026-11-21: mouse only, top-right corner

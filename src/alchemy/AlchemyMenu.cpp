@@ -1,5 +1,5 @@
 // Alchemy menu: ingredient sort (IMP-MR-005), effect filter counts (IMP-MR-004), active-filter line (IMP-MR-006).
-// Facts used (knowledge base docs/game-internals.md "Alchemy probe run 3/4", build 1.512.105.0):
+// Facts used (knowledge base docs/reference/game-internals.md "Alchemy probe run 3/4", build 1.512.105.0):
 // - the menu WBP_ModernMenu_AlchemyMenu_C has BP fields IngredientsListView, Alchemy_Filters, AppliedFilters_Text,
 //   Alchemy_NameBox, VAlchemyMenuViewModel; list wrappers hold the inner VModernListView in the field ListView;
 // - ingredient list items are VLegacyIngredientItem with a LegacyIngredientItemProperties struct in "Properties";

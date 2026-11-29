@@ -66,7 +66,7 @@ namespace builder::pack
 		std::string  widget;
 	};
 
-	struct LayoutRewrite   // one export gains stored values (KB techniques/unversioned-package-rewrite.md)
+	struct LayoutRewrite   // one export gains stored values (KB docs/how-to/unversioned-package-rewrite.md)
 	{
 		std::string                                     widget;
 		std::int64_t                                    exportStart = 0, exportSize = 0, headerPos = 0;

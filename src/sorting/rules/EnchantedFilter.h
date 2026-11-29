@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 
-// Native item StatusFlags, KB docs/inventory/internals.md (game 1.512.105.0).
+// Native item StatusFlags, KB docs/reference/inventory-internals.md (game 1.512.105.0).
 namespace enchantedfilter
 {
 	constexpr std::uint32_t kEnchantedBit = 0x2;

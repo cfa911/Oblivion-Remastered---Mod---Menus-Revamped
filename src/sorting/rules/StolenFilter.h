@@ -5,7 +5,7 @@
 namespace stolenfilter
 {
 	// OriginalInventoryMenuItemProperties.StatusFlags bit 0 = stolen (0x2 = enchanted). Proven on the Inventory and the
-	// fence sell list, game 1.512.105.0, 2026-10-29 (KB docs/inventory/internals.md "StatusFlags values").
+	// fence sell list, game 1.512.105.0, 2026-10-29 (KB docs/reference/inventory-internals.md "StatusFlags values").
 	constexpr std::uint32_t kStolenBit = 0x1;
 	constexpr int kToggleCommand = -5;  // pickergrid uses -4 and -1..-3
 	// Active background: owner's #DB675F at 50% opacity, sRGB converted to linear Slate colour. No outline.

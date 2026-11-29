@@ -3,7 +3,7 @@
 All popups draw M_Popup_PaperBackground (UI/Materials/Common/PopupPapers), which has no colour parameters or literals: its
 colour is the two textures T_Paper_Wrinkled_D (paper) and T_Popup_Flowers_D (leaf border), both used by this material only,
 so both are baked with the parchment recipe. The popup texts are blueprint literals (scan of the 11 popup roots, depth 1,
-game 1.512.105.0; KB docs/reverse-engineering/dark-mode-ui.md "Popup paper"): stock ink and warm brown -> rowText, the blue
+game 1.512.105.0; KB docs/reference/reverse-engineering-dark-mode-ui.md "Popup paper"): stock ink and warm brown -> rowText, the blue
 ones -> enchantedDot; the two popup-only rich-text tables' rows (offsets 69/425) -> rowText."""
 import json
 import sys

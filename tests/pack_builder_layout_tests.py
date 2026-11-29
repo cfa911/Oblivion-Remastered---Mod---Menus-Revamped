@@ -1,7 +1,7 @@
 """Custom pack builder Step B (owner 2026-11-12, decisions 29, 31, 45, 46): the sizes are baked.
 - tools/menus/layout.json: the compact rows (22 blueprints; the run-time code was removed by decision 45) as stock-checked float and
   double patches (recipe bp_float), each sized by a [Sizes] key or fixed; the three values the cook did not store are added by a
-  package rewrite (KB techniques/unversioned-package-rewrite.md, proven in spike 29a);
+  package rewrite (KB docs/how-to/unversioned-package-rewrite.md, proven in spike 29a);
 - every Rows/Text option of the builder feeds at least one baked value;
 - bp_float refuses an unexpected stock value (a game update): the package is skipped and listed, nothing half-written;
 - one Build writes MRCustom_P = colours + every size and MRLayout_P = sizes only (decision 46: the plugin installs exactly one);

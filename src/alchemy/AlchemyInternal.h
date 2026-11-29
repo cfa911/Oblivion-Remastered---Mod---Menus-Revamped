@@ -5,7 +5,7 @@
 // AlchemyMenu.cpp (menu events and Tick).
 
 // Alchemy menu: ingredient sort (IMP-MR-005), effect filter counts (IMP-MR-004), active-filter line (IMP-MR-006).
-// Facts used (knowledge base docs/game-internals.md "Alchemy probe run 3/4", build 1.512.105.0):
+// Facts used (knowledge base docs/reference/game-internals.md "Alchemy probe run 3/4", build 1.512.105.0):
 // - the menu WBP_ModernMenu_AlchemyMenu_C has BP fields IngredientsListView, Alchemy_Filters, AppliedFilters_Text,
 //   Alchemy_NameBox, VAlchemyMenuViewModel; list wrappers hold the inner VModernListView in the field ListView;
 // - ingredient list items are VLegacyIngredientItem with a LegacyIngredientItemProperties struct in "Properties";
@@ -51,7 +51,7 @@ namespace alchemy
 		constexpr std::uint16_t kPadName = 0x0040; // L3: native Name potion action
 		constexpr std::uint16_t kPadLB = 0x0100, kPadRB = 0x0200;
 		// IMP-MR-005 (owner 2026-11-04): the game's own sort header textures, loaded from the game at run time (KB
-		// docs/inventory/internals.md "Native sort header icon textures"); index = SortKey (Name, Count, Weight, Value)
+		// docs/reference/inventory-internals.md "Native sort header icon textures"); index = SortKey (Name, Count, Weight, Value)
 		constexpr int            kIcons = static_cast<int>(SortKey::kCount);
 		constexpr const wchar_t* kTexPaths[] = {
 			L"/Game/Art/UI/Icons/Icon_Stats/T_Property_1_sorting.T_Property_1_sorting",

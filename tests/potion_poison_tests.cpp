@@ -48,7 +48,7 @@ int main()
 	check(poisonMenu && std::wstring_view(Info(Tab::Potions).icons[3]) == L"Alchemy-Poisons.png", "Poisons parent has its own file");
 	check(AlchemyTags(25) == bit(4) && AlchemyTags(19) == bit(1), "ingredients and tools keep their own ids");
 
-	// Potion groups (every master effect code, see docs/inventory/alchemy-misc).
+	// Potion groups (every master effect code, see docs/reference/inventory-alchemy-misc).
 	struct Case { std::uint32_t code; unsigned id; const char* label; };
 	const Case potions[]{
 		{ Code('R','E','H','E'), 5, "Restore Health" }, { Code('R','E','S','P'), 5, "Restore Magicka" },

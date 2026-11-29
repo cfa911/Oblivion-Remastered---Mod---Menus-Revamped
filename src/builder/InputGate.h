@@ -1,6 +1,6 @@
 #pragma once
 // In-game Pack Builder: what the game must not see while the builder window is open (pure logic, unit-tested in
-// tests/ingame_input_gate_tests.cpp). KB techniques/in-game-imgui-overlay.md.
+// tests/ingame_input_gate_tests.cpp). KB docs/how-to/in-game-imgui-overlay.md.
 // - Keys and mouse: everything is hidden while open, except the release of a key or button the game saw pressed before
 //   the window opened (otherwise it stays held in the game: a stuck key).
 // - Pad: while open the game reads an empty pad with a changed packet number (so it registers the release); after closing

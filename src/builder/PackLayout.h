@@ -2,7 +2,7 @@
 // In-game Pack Builder (Phase 3d): the size/layout half of tools/pack_builder/pipeline.py, byte for byte.
 // - [Sizes] (custom_colours.load_sizes) and the manifest's "sizes" (pipeline.used_sizes)
 // - bp_float: the layout values set in place after a stock check (floats, Spacer doubles, enum bytes)
-// - the package rewrite for values the cook did not store (KB techniques/unversioned-package-rewrite.md): unversioned
+// - the package rewrite for values the cook did not store (KB docs/how-to/unversioned-package-rewrite.md): unversioned
 //   property headers (parse_header, build_header), add_field, replace_export, rewrite_package with masked_sha256
 // - swap_imports (RMI-096): an import's class and names replaced in a legacy package summary (package_summary)
 // Every refusal is a false return with the Python SkipAsset text, and leaves its inputs unchanged. A Python failure that is
