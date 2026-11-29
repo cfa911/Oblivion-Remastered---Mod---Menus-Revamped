@@ -139,7 +139,7 @@ int main() {
     sorting::Evaluate(4,merchant,2);
     check(geardata::requests.size()==count,"timed-out generation cannot requeue forever");
     // RMI-005: a rebuild after a sale/deposit must not show rows already known to fail the category.
-    // Container/barter rows have null forms (docs/inventory/internals.md section 4): only the row key identifies them.
+    // Container/barter rows have null forms (docs/reference/inventory-internals.md section 4): only the row key identifies them.
     UE::UObject keep{20,0,50},drop{21,0,51},fresh{22,0,52};
     sorting::Evaluate(3,Rows{&keep,&drop},10);
     geardata::replies[geardata::next]={{0,1,true},{1,2,true}};

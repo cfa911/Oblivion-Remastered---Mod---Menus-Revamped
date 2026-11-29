@@ -1,5 +1,5 @@
 // In-game Pack Builder Phase 3d: the size/layout half of the C++ build pipeline (src/builder/PackLayout.h, PackBuild.h,
-// PackData.h), a port of tools/pack_builder/pipeline.py's package rewrite (KB techniques/unversioned-package-rewrite.md).
+// PackData.h), a port of tools/pack_builder/pipeline.py's package rewrite (KB docs/how-to/unversioned-package-rewrite.md).
 // The oracle is tests/ingame_pack_layout_expect.inc, written by tests/ingame_pack_layout_expect.py from the Python functions:
 // - unversioned property headers: parse and build (fragments, zero mask) on fixed and random field sets
 // - add_field (a skipped field, a zero-masked field, the refusal), replace_export (sizes, later offsets, BulkDataStartOffset,

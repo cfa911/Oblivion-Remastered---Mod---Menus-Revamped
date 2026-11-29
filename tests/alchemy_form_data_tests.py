@@ -2,7 +2,7 @@
 
 The first runtime (2026-11-04) looked the row's name key minus "LOC_FN_" up as an editor ID and found no ingredient
 (the editor-ID map does not hold them), so both sorts fell back to name order. The proven route (Inventory rows, KB
-docs/inventory/internals.md section 4) is the name key itself: an item's TESFullName::GetFullName is its LOC_FN_ key.
+docs/reference/inventory-internals.md section 4) is the name key itself: an item's TESFullName::GetFullName is its LOC_FN_ key.
 FormData builds a key -> weight/value index once from every loaded IngredientItem and looks the row's key up there.
 """
 import sys

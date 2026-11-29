@@ -1,6 +1,6 @@
 """Custom pack builder Phase 7 (owner 2026-11-11, decisions 24-25): the Enchanting and Spellmaking right panels, ornaments and
 the Enchanting tab strips are rebuilt from stock by colour recipes fitted to the owner's dark art (the reference; users need
-no PNGs). KB: docs/reverse-engineering/dark-mode-ui.md "Enchanting menu textures" (formats, measurements).
+no PNGs). KB: docs/reference/reverse-engineering-dark-mode-ui.md "Enchanting menu textures" (formats, measurements).
 - eight [Colours] keys with defaults from the owner art, labelled with their menu, known to the plugin and the INI;
 - altar_panel:<metal> (frames: stock paper -> altarPaper, metal -> the metal colour times brightness), altar_metal:<key>
   (crystal, ornament, eye), tab_strip (stock strokes -> enchantingTabIcon, paper -> enchantingTabPaper);
@@ -291,7 +291,7 @@ with tempfile.TemporaryDirectory() as temp:
     check(m.needs_build(dict(custom_colours.pack_values())) == ["altarPaper"], f"a changed altarPaper needs a Build ({m.needs_build(dict(custom_colours.pack_values()))})")
 
 # ---- 5. RMI-087 (owner 2026-11-12): the remaining brown altar text, glyphs, rules, flourishes, tiles and banners ----
-# Owners: KB docs/reverse-engineering/dark-mode-ui.md "Remaining altar colour owners" (static scan + dev census, game 1.512.105.0).
+# Owners: KB docs/reference/reverse-engineering-dark-mode-ui.md "Remaining altar colour owners" (static scan + dev census, game 1.512.105.0).
 INK, GOLD = [0.0723, 0.0382, 0.0284, 1.0], [0.0999, 0.0561, 0.0395, 1.0]
 SM, ES = "UI/Modern/GameMenuLayer/Spellmaking/", "UI/Modern/MenuLayer/EffectSettings/"
 BP_087 = {   # package: (menu json, asset path, [(offset, stock, colour)])

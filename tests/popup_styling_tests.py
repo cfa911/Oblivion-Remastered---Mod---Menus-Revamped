@@ -2,7 +2,7 @@
 group (Inventory button laurels, popup title flowers, popup leaf border: one Pack Builder role, default accent blue), the
 slider silver (bar and handle) and its focus band dark neutral.
 
-Facts (KB docs/reverse-engineering/dark-mode-ui.md "Popup paper", game 1.512.105.0): the popup shader lifts the paper by
+Facts (KB docs/reference/reverse-engineering-dark-mode-ui.md "Popup paper", game 1.512.105.0): the popup shader lifts the paper by
 about 44 on screen (texture 8..33 showed 49..66), so the paper's light end is parchmentLight x 0.42 (~14); title flowers
 T_UI_HelpPattern1 (BC3, Quantity/Sleep-Wait/Negotiate/Help); slider T_UI_SliderBase (both popup sliders) and T_Sliderhandle
 (also Character Creation and Settings sliders); the band is the slider's Highlight_Image T_Character_SettingSlidersV2 (white

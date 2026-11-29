@@ -1,7 +1,7 @@
 """Container/Barter (and Inventory) side names, baked (owner 2026-11-12: "I dont like doing this type of stuff on runtime";
 for every preset, Vanilla included, so it lives in the layout data: MRLayout_P, and MRCustom_P carries it, decision 46).
 
-Cause (probe TEMP-DIAG C1C on C8FB448F, KB docs/inventory/internals.md "Container and barter widgets"): in
+Cause (probe TEMP-DIAG C1C on C8FB448F, KB docs/reference/inventory-internals.md "Container and barter widgets"): in
 WBP_ModernMenu_ContainerInventory_MainContent the title retainer's HorizontalBoxSlot is Fill, so with the header row's wider
 filter row it gets 0 width and the name is not drawn. Bake: the title slot Fill -> Auto (one stored byte, .uexp 18872) and the
 Spacer_156 slot Auto -> Fill (an unstored Size added), so the title keeps its own width and the spacer takes the slack."""

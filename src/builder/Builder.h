@@ -1,6 +1,6 @@
 #pragma once
 // In-game Pack Builder (Phase 1: the overlay). KB mods/menus-revamped/evidence/in-game-pack-builder-plan.md,
-// technique techniques/in-game-imgui-overlay.md. A Dear ImGui window drawn over the game's DX12 frames; keyboard and mouse
+// technique docs/how-to/in-game-imgui-overlay.md. A Dear ImGui window drawn over the game's DX12 frames; keyboard and mouse
 // only (owner, 2026-11-21): opened by F11 or a click on the gear button in the player menu; closed by F11, Escape or Close.
 #include <Xinput.h>   // types only
 

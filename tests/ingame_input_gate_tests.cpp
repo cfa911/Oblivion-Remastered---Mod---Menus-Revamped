@@ -1,5 +1,5 @@
 // In-game Pack Builder Phase 0: what the overlay's window procedure and XInput gate hide from the game while the builder
-// window is open. KB technique page techniques/in-game-imgui-overlay.md (release rule, neutral pad until every button is up).
+// window is open. KB technique page docs/how-to/in-game-imgui-overlay.md (release rule, neutral pad until every button is up).
 #include <cstdint>
 #include <cstdio>
 #if __has_include("../src/builder/InputGate.h")

@@ -41,7 +41,7 @@ for i, (fields, zeroes) in enumerate(header_cases):
     emit(f"hdr{i}.parsed", ",".join(map(str, pf)) + "|" + ",".join(map(str, sorted(pz))) + "|" + str(end))
 emit("hdr.count", str(len(header_cases)))
 
-# ---- add_field (KB techniques/unversioned-package-rewrite.md: the two cases, plus a refusal) ----
+# ---- add_field (KB docs/how-to/unversioned-package-rewrite.md: the two cases, plus a refusal) ----
 add_cases = [
     ("80 0b 06 00 02 01 03 00 00 20 41 00 00 20 41 2e 00 00 00 00", 3, [4, 4, 4, 4], 3, struct.pack("<f", 10.0)),   # skipped
     ("82 05 03 00 00 00 00", 0, [4, 4, 4, 4], 2, struct.pack("<f", -5.0)),                                       # zero mask

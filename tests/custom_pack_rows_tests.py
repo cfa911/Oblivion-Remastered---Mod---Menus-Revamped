@@ -2,7 +2,7 @@
 the Inventory, Container and Barter rows, footers and title, the shared row separator and equipped band, the hidden equipped
 scribble and the Alchemy texts are baked; the run-time passes that inked or swapped them are gone.
 KB: mods/menus-revamped/evidence/custom-pack-builder-plan.md "Decisions 28-29: phase plan";
-docs/reverse-engineering/dark-mode-ui.md (owners found with probing/snippets/ink-literal-scan.py on the stock legacy export).
+docs/reference/reverse-engineering-dark-mode-ui.md (owners found with docs/how-to/probes/ink-literal-scan.py on the stock legacy export).
 - the text colours are prefab-instance overrides (WBP_AltarTextBlock / WBP_Original_ImageAndText) stored in the owning blueprint:
   bp_colour to rowText (the colour the run-time ink used);
 - T_List_Default (row separator, 12 row blueprints) flat:rowSeparator; T_List_equip_V2 (only the Focusbox prefab, 15 row

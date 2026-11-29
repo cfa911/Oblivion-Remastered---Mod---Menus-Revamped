@@ -3,7 +3,7 @@ menu with our sort bar (Inventory, container/barter sides, Magic spell pages, Ac
 drawn rules.
 
 - Above: the menu's own HeaderList_Separator (WBP_OriginalImageTile_C, art T_Line_Brown, full list width), 2 units above the
-  strip (probe MRSEP, KB probing/snippets/mr-header-separator.md). Magic no longer collapses its own: no run-time hide and no
+  strip (probe MRSEP, KB docs/how-to/probes/mr-header-separator.md). Magic no longer collapses its own: no run-time hide and no
   layout.json rewrite.
 - Below: a copy of that line (the brush of its inner `Image`, so its art and preset colour) at the lower rule's place, with
   the separator's x, width and height.

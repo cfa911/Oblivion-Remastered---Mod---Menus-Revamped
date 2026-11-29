@@ -7,7 +7,7 @@ creation tabs. Palette fixed in the recipe (owner: "Fixed in recipe"); no colour
 - ink inside an icon box -> light, a stroke outside every box -> paper; BC1 strips stay BC1;
 - glyph (arrows) -> primary; emblem (Stats icons): brown rim -> light, paper fill -> charcoal;
 - pattern (laurels): a faint grey leaf -> lifted toward white, a warm stain of the same darkness -> stays paper.
-KB: docs/reverse-engineering/dark-mode-ui.md "Tab atlases", techniques page charcoal-tab-recolour."""
+KB: docs/reference/reverse-engineering-dark-mode-ui.md "Tab atlases", techniques page charcoal-tab-recolour."""
 import json
 import sys
 import tempfile

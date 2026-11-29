@@ -1,7 +1,7 @@
 """Magic page title: baked like the Inventory/container title, no run-time title code (Step C.2; owner: no run-time title
 labels; the RMI-079 label replaced).
 
-Cause (probe MRMAGIC8, KB docs/inventory/magic-header-geometry-2026-10-30.md): in WBP_ModernMenu_MagicMenu the title row
+Cause (probe MRMAGIC8, KB docs/reference/inventory-magic-header-geometry-2026-10-30.md): in WBP_ModernMenu_MagicMenu the title row
 Header_Box holds [Magic_TabName, Magic_Filters, Filters_spacer]; the title's HorizontalBoxSlot_1 is Fill (padding left 18), so
 the header row's wider filter row squeezes it to 0 and the page name is not drawn. Offline decode of the stock package (game
 1.512.105.0): HorizontalBoxSlot_1 export at .uexp 62174 (25 bytes, fields 0 1 4 5), SizeRule byte at 62180 = 1 (Fill);

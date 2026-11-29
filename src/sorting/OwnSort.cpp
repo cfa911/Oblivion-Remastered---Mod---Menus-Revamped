@@ -143,7 +143,7 @@ namespace sorting::detail
 			return PublishPurchaseRows(*picker, items);
 		}
 
-		// Magic rows (KB probing/snippets/mr-hover-refill.md, tab-pages "Property"): Name FText, Property float = cost.
+		// Magic rows (KB docs/how-to/probes/mr-hover-refill.md, tab-pages "Property"): Name FText, Property float = cost.
 		struct MagicLayout { bool ok = false, groups = false; int size = 0, name = -1, cost = -1, category = -1, school = -1, effectValue = -1, type = -1, index = -1; };
 
 		const MagicLayout& MagicProps()
@@ -165,7 +165,7 @@ namespace sorting::detail
 			       ui::SizeOf(st, "Category") == 1 && ui::SizeOf(st, "School") == 1 && ui::SizeOf(st, "EffectValue") == 1 &&
 			       ui::SizeOf(st, "Name") == static_cast<std::int32_t>(sizeof(UE::FText));
 			if (!l.ok) logger::warn("Menus Revamped: Magic item layout unexpected (size {}); own Magic sorts keep the game's order", l.size);
-			// Category sort: range (Type) and InventoryIndex (KB probing/snippets/mr-hover-refill.md: Type+41, InventoryIndex+44).
+			// Category sort: range (Type) and InventoryIndex (KB docs/how-to/probes/mr-hover-refill.md: Type+41, InventoryIndex+44).
 			l.type = reflect::Offset(st, "Type");
 			l.index = reflect::Offset(st, "InventoryIndex");
 			l.groups = l.ok && l.type >= 0 && l.index >= 0 && ui::SizeOf(st, "Type") == 1 && ui::SizeOf(st, "InventoryIndex") == 4;

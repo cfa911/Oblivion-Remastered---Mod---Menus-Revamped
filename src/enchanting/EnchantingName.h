@@ -8,7 +8,7 @@
 // screen, the one we added on the alchemy"; "we also need this in the spell making").
 // L3 opens our keyboard on EnchantedItem_NameBox / SpellMakingItem_NameBox; each menu's own
 // UpdateRenameBoxFocus(New Focus State) starts and stops the native editing, and the name lives only in the box (the menu
-// reads it in "On Enchant Requested"). Facts: knowledge base docs/reverse-engineering/dark-mode-ui.md (build 1.512.105.0).
+// reads it in "On Enchant Requested"). Facts: knowledge base docs/reference/reverse-engineering-dark-mode-ui.md (build 1.512.105.0).
 // Game thread only.
 // ============================================================================================================
 

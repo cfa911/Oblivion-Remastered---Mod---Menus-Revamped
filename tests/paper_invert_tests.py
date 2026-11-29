@@ -8,7 +8,7 @@ value keeping its ratio to the median; neutral grey Floyd-Steinberg BC3 (neutral
   Inventory T_UI_PlayerMenu_Background page_invert:3   tone ~31; frame + ornament keep the panel curve (relief)
   Magic     T_MagicBackground        page_invert:3     baked now (Quest/Help/Stats too); the run-time MagicPage.png swap goes
   details   T_SpellPurchase_LeftPageBG details_invert:3 tone = the detailsPage band middle (~13); the drop shadow stays black
-Facts: KB docs/inventory/internals.md "The four paper textures" (game 1.512.105.0)."""
+Facts: KB docs/reference/inventory-internals.md "The four paper textures" (game 1.512.105.0)."""
 import json
 import re
 import statistics

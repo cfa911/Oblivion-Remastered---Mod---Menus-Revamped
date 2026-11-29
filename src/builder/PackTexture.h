@@ -3,7 +3,7 @@
 // rewritten in place. Every mip is one FObjectDataResource in the .uasset (inline: offset in the .uexp; flag 1: offset in the
 // .ubulk); the mips in table order are the texture's DDS body. Writing back reproduces UE4-DDS-Tools' inject_dds +
 // update_package_source(is_official=False) for a same-size texture: the mip bytes, PackageSource "MOD ", every entry's
-// OuterIndex 1 and LegacyBulkDataFlags | Size64Bit. KB docs/reverse-engineering/dark-mode-ui.md "Texture mip bytes in a legacy
+// OuterIndex 1 and LegacyBulkDataFlags | Size64Bit. KB docs/reference/reverse-engineering-dark-mode-ui.md "Texture mip bytes in a legacy
 // uexp". Pure: tests/ingame_pack_core_tests.cpp, tests/ingame_pack_parity_tests.py.
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <algorithm>

@@ -72,7 +72,7 @@ namespace itemsort
 		return a_kind == 1 ? L"DarkSort/Sort-School.png" : a_kind == 5 ? L"DarkSort/Sort-Type.png" : nullptr;
 	}
 
-	// The game's own sort textures (KB docs/inventory/internals.md "Native sort header icon textures"), loaded at run time.
+	// The game's own sort textures (KB docs/reference/inventory-internals.md "Native sort header icon textures"), loaded at run time.
 	inline const wchar_t* TexturePath(Key a_key)
 	{
 		switch (a_key) {

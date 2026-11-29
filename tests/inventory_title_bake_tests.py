@@ -2,7 +2,7 @@
 title labels, "this is how you get bugs"; the owner preferred the container's baked header over the Inventory's label).
 
 The Inventory's title is the same inv_cont_title in WBP_ModernMenu_ContainerInventory_MainContent that the container sides
-use (KB docs/inventory/internals.md "Container and barter widgets"), so the C.1 bake (title slot Auto, Spacer_156 Fill, Min
+use (KB docs/reference/inventory-internals.md "Container and barter widgets"), so the C.1 bake (title slot Auto, Spacer_156 Fill, Min
 Desired Width 300; container_title_bake_tests) already covers it. What goes is the RMI-073 run-time code: our TextBlock label
 over the native text, its SetText hook and per-tick refresh, and the run-time unclip pass (min width, no scrolling, retainer
 off, title event watcher). The Magic page label (RMI-079) is a separate later step and stays."""

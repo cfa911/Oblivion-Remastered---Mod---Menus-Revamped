@@ -1,6 +1,6 @@
 """IMP-MR-005 (owner 2026-11-04): the Alchemy sorts work like the Inventory's native sort header.
 
-- Native header icons, loaded from the game at run time (KB docs/inventory/internals.md "Native sort header icon
+- Native header icons, loaded from the game at run time (KB docs/reference/inventory-internals.md "Native sort header icon
   textures"): A-Z, Count (placeholder: the spell-cost lightning), Weight, Value; no game texture shipped as a file.
 - Click an icon = its sort; click it again = reversed; the active icon is highlighted with a direction arrow.
 - Ingredient rows get Weight and Value columns (a dash when unknown), written from the tick, not inside the game's

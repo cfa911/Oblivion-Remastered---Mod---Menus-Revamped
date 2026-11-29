@@ -1,6 +1,6 @@
 """RMI-093: row enchanted/stolen icons not under their header toggles (barter, and Inventory rows with both icons).
 
-Cause (probe TEMP-DIAG MRROW, KB probing/snippets/mr-row-status-icons.md, DLL 0CA97784): the offset of each visible-icon mask
+Cause (probe TEMP-DIAG MRROW, KB docs/how-to/probes/mr-row-status-icons.md, DLL 0CA97784): the offset of each visible-icon mask
 was measured once, in the first layout pass, for the rows on screen then; a mask first seen later kept offset 0 (native place),
 and a row's mask was read only when the game bound it. Fix: every layout pass re-places the displayed rows from their
 current visibility, measures a mask the first time it is seen once the row has settled, and sets a translation only when it

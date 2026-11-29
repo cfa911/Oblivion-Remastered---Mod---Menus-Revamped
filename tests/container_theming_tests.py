@@ -2,7 +2,7 @@
 details page with a smoother grain (blur 1.5, grain 60%, dithered neutral greys), the Inventory preview box re-encoded neutral
 (blur 1.5 + dither: no green rings), and the lines around the container name in the lighter accent blue (pattern x 1.6).
 
-Facts (KB docs/inventory/internals.md "Container panel and header-line art", game 1.512.105.0): panel T_UI_MenuLeft (BC3
+Facts (KB docs/reference/inventory-internals.md "Container panel and header-line art", game 1.512.105.0): panel T_UI_MenuLeft (BC3
 512x512, also Alchemy filters, Recharge, Repair, Sigil Stone, Training, Help); lines T_Line_glow / T_Line_glow_long (BC3,
 Container, Recharge, Repair) and T_InventorySeparator tinted (0.162, 0.1095, 0.0782) by WBP_ModernMenu_Container at .uexp
 115047 (cont_take_details_line) and 115376 (inv_item_details_line); details page T_SpellPurchase_LeftPageBG; preview box

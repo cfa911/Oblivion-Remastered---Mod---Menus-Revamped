@@ -1,7 +1,7 @@
 """Custom pack builder Phase 7 (owner 2026-11-11, decision 18): the scrollbar is baked, the run-time painter is gone.
 - the Dark scrollbar instances hold no colours: the three [Skin] scrollbar values are baked into the stock parent materials
   M_UI_Scrollbar_Vert_Reworked (track) and M_UI_Scrollbar_Handle (thumb) by the material_colour recipe (KB
-  docs/reverse-engineering/dark-mode-ui.md "Scrollbar materials": offsets and stock values, game 1.512.105.0);
+  docs/reference/reverse-engineering-dark-mode-ui.md "Scrollbar materials": offsets and stock values, game 1.512.105.0);
 - the recipe checks every stock value and skips the asset (listed) when one is not where expected;
 - the values come from CustomColours.ini [Skin]; the manifest records Skin.scrollTrack, Skin.scrollBorder, Skin.scrollInside,
   so a changed key makes the pack stale and the builder marks it "Build pack";

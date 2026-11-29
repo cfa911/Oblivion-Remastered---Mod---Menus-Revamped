@@ -53,7 +53,7 @@ DEFAULT_PACK = "MRCustom_P"   # the plugin switch installs it for uPreset=2 (Cus
 GAME_BUILD = "1.512.105.0"    # the game build the stock checks were made on (the exe's version resource holds no build)
 MENUS = paths.defaults()["menus"]
 LAUREL_STOCK_SHA256 = "62be812455818cd56e241058bd2093659a3e5d94e3eab616f35998f485cb89ef"
-# the alchemy recipe's stock textures (.uexp SHA-256, game 1.512.105.0; KB docs/alchemy/internals.md)
+# the alchemy recipe's stock textures (.uexp SHA-256, game 1.512.105.0; KB docs/reference/alchemy-internals.md)
 ALCHEMY_STOCK_SHA256 = {
     "T_UI_Alchemy_Background": "10989a5b51e32941b2d8940adee7dc6251502535a2b5191c8486f936c38891a9",
     "T_Alchemy_IngredientsSlots_BG": "02e3d4bb82c118d5fa01cf69b4bdd1a3c876d48c02ca32b2ce46f894b069fa99",
@@ -104,7 +104,7 @@ def load_menus(folder=MENUS):
 
 # the stock assets and their recipes ("flat:<element>" = that colour on the stock alpha), the tab glyph masks (the clean
 # standalone category masks, in tab order), the rich-text row and blueprint colour literals with their stock values (game
-# 1.512.105.0; KB dark-mode-ui.md and docs/alchemy/internals.md): all in tools/menus/<menu>.json
+# 1.512.105.0; KB dark-mode-ui.md and docs/reference/alchemy-internals.md): all in tools/menus/<menu>.json
 TEXTURES, GLYPH_MASKS, RICH_ROWS, BLUEPRINT_COLOURS = load_menus()
 TAB_MASKS, MAGIC_TAB_MASKS = GLYPH_MASKS.get("tab", ()), GLYPH_MASKS.get("magic_tab", ())
 LAYOUT_PACK = "MRLayout_P"   # sizes only (Step B, decision 46): installed by the plugin when MRCustom_P is not
@@ -180,7 +180,7 @@ SKIP_MASK, ZERO_BIT, LAST_BIT, VALUE_SHIFT = 0x7F, 0x80, 0x100, 9
 
 
 def parse_header(data, pos):
-    """An unversioned property header (UE 5.3) -> (fields, zeroed fields, position after it). KB techniques/
+    """An unversioned property header (UE 5.3) -> (fields, zeroed fields, position after it). KB docs/how-to/
     unversioned-package-rewrite.md: uint16 fragments (bits 0-6 SkipNum, 7 bHasAnyZeroes, 8 bIsLast, 9-15 ValueNum), then a
     zero mask over the values of the flagged fragments."""
     frags = []
@@ -412,7 +412,7 @@ def masked_sha256(data, mask):
 
 
 def rewrite_package(uasset, uexp, rewrites):
-    """The package with every rewrite applied (a stored value added to a struct of one export; KB techniques/
+    """The package with every rewrite applied (a stored value added to a struct of one export; KB docs/how-to/
     unversioned-package-rewrite.md). Each export is checked against its stock bytes (SHA-256) and header first."""
     for r in sorted(rewrites, key=lambda r: -r["export_start"]):   # later exports first: earlier starts stay valid
         start, size = r["export_start"], r["export_size"]

@@ -1,6 +1,6 @@
 """Static contract for RMI-006: container/barter pickers follow their side's native tab, like the Inventory menu.
 
-Page bytes are on the container menu's VContainerMenuViewModel (game 1.512.105.0, KB docs/inventory/internals.md
+Page bytes are on the container menu's VContainerMenuViewModel (game 1.512.105.0, KB docs/reference/inventory-internals.md
 "Container/barter native tabs"): CurrentPageInventory = player side (picker kind 3), CurrentPageContainer = other side (4).
 A native tab change gives that tab's own choices, reset to All, with a top-level popup; the RMI-004 Transfer hold survives.
 """

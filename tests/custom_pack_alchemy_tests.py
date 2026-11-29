@@ -45,7 +45,7 @@ ALCHEMY = {
     "T_UI_Alchemy_Background": "10989a5b51e32941b2d8940adee7dc6251502535a2b5191c8486f936c38891a9",
     "T_Alchemy_IngredientsSlots_BG": "02e3d4bb82c118d5fa01cf69b4bdd1a3c876d48c02ca32b2ce46f894b069fa99",
     "T_Alchemy_mortar_pestle": "9643a8a439f01440da156b79b40ac4d77a909365dd6b11cbd55d922ffdbcb659",
-}   # stock .uexp SHA-256, game 1.512.105.0 (KB docs/alchemy/internals.md)
+}   # stock .uexp SHA-256, game 1.512.105.0 (KB docs/reference/alchemy-internals.md)
 METAL, STONE = [56.0, 83.0, 118.0], [22.0, 25.0, 31.0]   # the owner art's averages (KB plan page, Phase 6)
 
 # ---- 1. the colour keys ----

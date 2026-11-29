@@ -1,5 +1,5 @@
 // In-game Pack Builder Phase 1: pure rules of the overlay (KB mods/menus-revamped/evidence/in-game-pack-builder-plan.md,
-// technique techniques/in-game-imgui-overlay.md): when the window closes by itself, what a focus loss releases, and where
+// technique docs/how-to/in-game-imgui-overlay.md): when the window closes by itself, what a focus loss releases, and where
 // the gear button that opens it sits on screen (owner decision 2026-11-21: a mouse-only gear at the top-right corner of
 // the player menu's item panel, approved from preview v2 at (1202, 189) on a 2560x1440 screen, 40 px).
 #include <cmath>

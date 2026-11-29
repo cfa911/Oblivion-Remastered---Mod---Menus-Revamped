@@ -3,7 +3,7 @@ the Inventory and Magic item details (and what they share: the skill sub-tab = C
 Purchase) are baked; the run-time details passes (StyleDetails*, the effect-line and perk-line passes, the action button pass)
 are gone.
 KB: mods/menus-revamped/evidence/custom-pack-builder-plan.md "Decisions 28-29: phase plan" and "Phase 28b";
-docs/reverse-engineering/dark-mode-ui.md "Item details colour owners" (owners from probing/snippets/ink-literal-scan.py and
+docs/reference/reverse-engineering-dark-mode-ui.md "Item details colour owners" (owners from docs/how-to/probes/ink-literal-scan.py and
 image-tile-refs.py on the stock legacy export, build 1.512.105.0).
 - details texts: prefab-instance overrides in the owning blueprint, bp_colour to rowText (the run-time ink);
 - ornament lines (T_StatsMenu_Line_R, T_decoration_line tile tints): bp_colour to the [Skin] ornament value (linear, as the
@@ -252,7 +252,7 @@ except Exception as error:   # noqa: BLE001
     check(False, f"bp_colour with [Skin] values ({type(error).__name__}: {error})")
 
 # ---- RMI-089: the Inventory details page drop shadow (brown strip along the list panel) is baked off at its writer ----
-# KB docs/reverse-engineering/dark-mode-ui.md details-view lookups: Construct() sets UseShadow? = SelectFloat(0.0, 1.0,
+# KB docs/reference/reverse-engineering-dark-mode-ui.md details-view lookups: Construct() sets UseShadow? = SelectFloat(0.0, 1.0,
 # IsInContainer); the 1.0 (Inventory) is an EX_DoubleConst at .uexp byte 11509 (build 1.512.105.0). Custom only (MRCustom_P).
 lit = menus.get("inventory", {}).get("blueprint_literals", {}).get("WBP_OriginalMenu_InventoryItemDetails", [])
 check(len(lit) == 1 and lit[0].get("offset") == SHADOW_AT and lit[0].get("type") == "double" and lit[0].get("stock") == 1.0
